@@ -17,7 +17,7 @@ Leak-free **per-patient** 5-fold cross-validation, eye-disjoint and severity-str
 | Pearson r | 0.69 |
 | slope (raw / calibrated / disattenuated) | 0.55 / 0.65 / 0.65 |
 | point-level MAE, mild / moderate / severe | 2.90 / 4.06 / 8.43 dB |
-| external validation (PAPILA, 164 eyes, zero-shot) | r = 0.75 overall, 0.76 glaucoma subgroup |
+| external validation (PAPILA, 164 eyes, zero-shot) | r = 0.765 overall, 0.766 glaucoma subgroup |
 
 **Against the state of the art.** Pooled MAE is not comparable across cohorts with different
 severity mixes — ours is sicker (17.2% severe points). Recomputed under any case-mix consistent

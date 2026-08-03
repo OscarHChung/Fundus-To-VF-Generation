@@ -50,7 +50,7 @@ validation. Used verbatim in the running head and anywhere the old title appears
 > error fell to 3.27–3.65 dB, below its 3.91 dB; on our more severe mix, its error rose to 4.69 dB,
 > above our 4.10 dB. The advantage was decisive in moderate (4.06 vs 5.66 dB) and severe (8.43 vs 9.15
 > dB) loss and equivalent in mild loss. On the external PAPILA cohort, predicted severity
-> correlated with measured mean deviation (overall r 0.75; glaucoma subgroup r 0.76). Error increased
+> correlated with measured mean deviation (overall r 0.765; glaucoma subgroup r 0.766). Error increased
 > with depth of field loss, mirroring the test-retest variability of perimetry itself.
 >
 > This study shows that a fully open-source deep learning model can predict 24-2 VFs from fundus
@@ -267,10 +267,10 @@ they are cited in ascending order: Figure 3 scatter → 4 heatmap → 5 examples
 > **[FIGURE 6 — external validation on PAPILA]**
 >
 > Evaluated zero-shot on the independent PAPILA cohort (164 eyes, 82 patients), predicted VF severity
-> correlated with the measured 30-2 mean deviation (Figure 6): overall Pearson r 0.75 (95% CI
-> 0.61–0.85) and r 0.76 in the glaucoma subgroup (n=87); correlation was weak in the small suspect
-> subgroup (r 0.23) and uninterpretable in the healthy subgroup (n=9). This match between in-cohort and
-> cross-cohort severity correlation (GRAPE 0.81 vs PAPILA glaucoma 0.76) indicates the fundus-to-
+> correlated with the measured 30-2 mean deviation (Figure 6): overall Pearson r 0.765 (95% CI
+> 0.63–0.86) and r 0.766 in the glaucoma subgroup (n=87); correlation was weak in the small suspect
+> subgroup (r 0.27) and uninterpretable in the healthy subgroup (n=9). This match between in-cohort and
+> cross-cohort severity correlation (GRAPE 0.81 vs PAPILA glaucoma 0.77) indicates the fundus-to-
 > severity mapping transfers to an independent camera and population.
 
 ---
@@ -298,7 +298,7 @@ where glaucomatous arcuate defects concentrate.
 
 | Study | Data (source) | Prediction target | Pooled MAE (dB) | Mild / Mod / Severe (dB) | External validation |
 |---|---|---|---|---|---|
-| **This study** | GRAPE, open-access (631 records) | 24-2 raw sensitivity | **4.10** (composition-adjusted 3.27–3.65) | 2.90 / 4.06 / 8.43 | **PAPILA, r 0.75** |
+| **This study** | GRAPE, open-access (631 records) | 24-2 raw sensitivity | **4.10** (composition-adjusted 3.27–3.65) | 2.90 / 4.06 / 8.43 | **PAPILA, r 0.765** |
 | Park et al. 2026 (10) | Private, 2 tertiary hospitals (~37.9k photos) | 24-2 total deviation | 3.91 | 3.09 / 5.66 / 9.15 | None reported |
 | Huang et al. 2025 (11) | Private (1,129 eyes) | Octopus 59-point sensitivity† | 3.10–4.13 | — | None reported |
 | Kang et al. 2024 (9) | Private | VF image (cGAN)‡ | — | — | None reported |
@@ -351,7 +351,7 @@ severity mix; the matched-mix rows are.
 >
 > To our knowledge this is the first fundus-to-VF model with external validation on an independent
 > cohort. Zero-shot on PAPILA, predicted severity correlated with measured mean deviation (overall
-> r 0.75; glaucoma r 0.76), matching the in-cohort severity correlation. This addresses the most
+> r 0.765; glaucoma r 0.766), matching the in-cohort severity correlation. This addresses the most
 > common objection to single-source models — that they learn a camera or population rather than
 > anatomy. We report correlation rather than absolute error here because PAPILA uses a different test
 > pattern (30-2 mean deviation), making dB error incomparable across cohorts; the small suspect and
@@ -448,6 +448,6 @@ Figure legends to update:
   band). Columns: fundus photograph, measured 24-2 VF, predicted VF (shared dB scale). Predictions
   track the measured field, including deep loss in the severe example."
 - **Figure 6 (new):** "External validation on PAPILA (164 eyes / 82 patients). Predicted VF severity
-  versus measured 30-2 mean deviation; overall Pearson r 0.75, glaucoma subgroup r 0.76. Absolute dB
+  versus measured 30-2 mean deviation; overall Pearson r 0.765, glaucoma subgroup r 0.766. Absolute dB
   error is not comparable across the 24-2 and 30-2 patterns; correlation is the valid cross-cohort
   metric."

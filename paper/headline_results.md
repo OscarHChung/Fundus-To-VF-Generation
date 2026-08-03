@@ -150,23 +150,29 @@ The GRAPE-trained `p1disc` champion was evaluated zero-shot on PAPILA, an indepe
 cohort, n=164 eyes / 82 patients (harmonized fundus + 30-2 MD; no per-point 24-2 data available in
 PAPILA).
 
-- **Harness sanity check:** evaluating the same champion on GRAPE through this harness reproduces
-  `p1disc` exactly (pooled 4.113 / slope 0.536 / corr 0.684) — confirms the external-eval pipeline is
-  correct before trusting the PAPILA numbers.
-- **Overall (n=164):** Pearson **r = 0.753** (95% CI [0.608, 0.848]), Spearman **r = 0.616**.
-- **Glaucoma subgroup (n=87):** Pearson **r = 0.755** (95% CI [0.569, 0.871]), Spearman 0.678.
-- **Suspect subgroup (n=68):** Pearson r = 0.226 (95% CI [0.016, 0.417]) — weak.
-- **Healthy subgroup (n=9):** Pearson r = −0.441 (95% CI [−0.775, 0.544]) — noise at n=9, wrong-signed;
-  not interpretable.
+Measured on **`p1disc_denoise`, the reported model** (re-run 2026-08-02). It was previously measured
+on the older `p1disc` champion (overall r 0.753, glaucoma 0.755, Spearman 0.616); those checkpoints
+were deleted in the 2026-07-27 replication cleanup (commit `1cf1960`), leaving that result
+irreproducible and attached to a variant this paper does not report. Both issues are now resolved,
+and the numbers moved slightly in our favour.
+
+- **Harness sanity check:** the GRAPE severity calibration is fit from the frozen torch-free OOF
+  cache, which reproduces `p1disc_denoise_cv.json` exactly (pooled 4.1020 / slope 0.5490 / corr
+  0.6916) — asserted in code before any PAPILA number is trusted.
+- **Overall (n=164):** Pearson **r = 0.765** (95% CI [0.625, 0.855]), Spearman **r = 0.643**.
+- **Glaucoma subgroup (n=87):** Pearson **r = 0.766** (95% CI [0.588, 0.878]), Spearman 0.703.
+- **Suspect subgroup (n=68):** Pearson r = 0.268 (95% CI [0.038, 0.495]) — weak.
+- **Healthy subgroup (n=9):** Pearson r = −0.302 (95% CI [−0.693, 0.370]) — noise at n=9,
+  wrong-signed; not interpretable.
 
 **Caveats, stated plainly:**
 1. **The printed dB MAE (~26 dB) is not meaningful and must not be reported as a headline number.** GRAPE
    trains on 24-2 raw sensitivity; PAPILA's ground truth is 30-2 mean deviation — different test pattern,
    different scale, different zero-point. Correlation (scale-free) is the valid cross-cohort metric here;
    MAE is not, absent a full TD/scale harmonization this task does not implement.
-2. **The overall r = 0.753 is carried by the glaucoma stratum plus healthy/glaucoma separation**, not by
-   within-stratum discrimination everywhere: the suspect subgroup alone is weak (r = 0.226) and the
-   healthy subgroup is uninterpretable noise (n = 9). Report the glaucoma-subgroup r (0.755) alongside the
+2. **The overall r = 0.765 is carried by the glaucoma stratum plus healthy/glaucoma separation**, not by
+   within-stratum discrimination everywhere: the suspect subgroup alone is weak (r = 0.268) and the
+   healthy subgroup is uninterpretable noise (n = 9). Report the glaucoma-subgroup r (0.766) alongside the
    overall number, not overall alone.
 3. **PAPILA licensing.** Figshare's item-level metadata tags the dataset GPL-3.0+, but the companion
    *Scientific Data* (2022) paper states CC-BY-4.0 in its own text (journal policy for Data Descriptors).
@@ -175,7 +181,7 @@ PAPILA).
    discussion: `data/external/papila/SOURCE.md` § License resolution.
 
 **Reading:** cross-cohort generalization of the fundus→severity map is real and matches the in-cohort
-severity correlation (GRAPE sev_corr 0.802–0.809 vs PAPILA glaucoma r 0.755) — this answers the "does this
+severity correlation (GRAPE sev_corr 0.809 vs PAPILA glaucoma r 0.766) — this answers the "does this
 transfer off your own camera/population" objection, with the stated scale and subgroup caveats.
 
 ---
@@ -225,8 +231,8 @@ TD-space plot is deferred, and it carries no additional evidentiary weight beyon
 - **Comparable without extra work:** pooled MAE is already on the same scale as TDV-Net's TD-based metric
   (algebraic cancellation, §2).
 - **Slope:** raw 0.549 (below 0.60), calibrated 0.645 and disattenuated 0.650 (both clear 0.60).
-- **External validity:** PAPILA n=164 independent cohort, r = 0.753 overall / 0.755 glaucoma-only —
-  correlation-only claim, MAE not meaningful cross-cohort, measured on `p1disc` (not re-run on the
-  denoised variant; see §4). CC-BY-4.0 treated as the operative PAPILA license, flagged for
-  confirmation before redistribution (`data/external/papila/SOURCE.md`).
+- **External validity:** PAPILA n=164 independent cohort, r = 0.765 overall / 0.766 glaucoma-only —
+  correlation-only claim, MAE not meaningful cross-cohort, measured on the reported
+  `p1disc_denoise` model (re-run 2026-08-02; see §4). CC-BY-4.0 treated as the operative PAPILA
+  license, flagged for confirmation before redistribution (`data/external/papila/SOURCE.md`).
 - **Native <4.0:** not claimable (CI upper bound 4.455 ≥ 4.0). Do not headline it.
