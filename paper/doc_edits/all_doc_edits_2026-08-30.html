@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundus2VF — all Google Doc edits</title>
+<style>
+  :root{
+    --paper:#f2f4f3; --card:#fff; --rule:#d5dbd8; --rule2:#b7c1bd;
+    --ink:#151d1b; --muted:#5b6562; --accent:#0e5058; --accent-soft:#e2eeee;
+    --old:#8a5a12; --old-soft:#fbf2e2; --code:#fbfcfb;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#0d1312; --card:#151d1b; --rule:#28332f; --rule2:#3b4945;
+      --ink:#e2e8e5; --muted:#93a19d; --accent:#63b7bd; --accent-soft:#12302f;
+      --old:#d8a35c; --old-soft:#2c2211; --code:#101817; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 20px 90px}
+  header.top{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:26px}
+  h1{font-size:30px;line-height:1.1;margin:0 0 8px}
+  .lede{color:var(--muted);margin:0;max-width:70ch}
+  .stats{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-size:13px;color:var(--muted)}
+  .stats b{color:var(--accent);font-variant-numeric:tabular-nums;font-size:17px;margin-right:5px}
+  .first{background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--accent);
+    border-radius:3px;padding:14px 18px;margin:0 0 26px}
+  .first h2{margin:0 0 8px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
+  .first ol{margin:0;padding-left:20px} .first li{margin:5px 0}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;
+    background:var(--accent-soft);padding:1px 5px;border-radius:2px}
+  h2.sec{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+    margin:34px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule2)}
+  .edit{background:var(--card);border:1px solid var(--rule);border-radius:4px;margin-bottom:16px;overflow:hidden}
+  .edit[data-done="1"]{opacity:.45}
+  .ehead{display:flex;gap:13px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--rule)}
+  .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+    display:grid;place-items:center;font-size:13px;font-weight:600}
+  @media (prefers-color-scheme: dark){ .num{color:#0d1312} }
+  .etitle{flex:1;min-width:0}
+  .etitle h3{margin:0;font-size:16px;line-height:1.3}
+  .why{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+  .done{flex:none;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+  .done input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer;margin:0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  @media (max-width:860px){ .cols{grid-template-columns:1fr} }
+  .col{display:flex;flex-direction:column;min-width:0}
+  .col.old{border-right:1px solid var(--rule)}
+  @media (max-width:860px){ .col.old{border-right:none;border-bottom:1px solid var(--rule)} }
+  .colhead{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 12px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+  .col.old .colhead{background:var(--old-soft);color:var(--old)}
+  .col.new .colhead,.col.gone .colhead{background:var(--accent-soft);color:var(--accent)}
+  pre{margin:0;padding:12px 14px;background:var(--code);flex:1;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;
+    white-space:pre-wrap;word-break:break-word}
+  .col.old pre{color:var(--muted)}
+  .nothing{margin:0;padding:12px 14px;background:var(--code);flex:1;color:var(--muted);font-style:italic}
+  button.copy{font:inherit;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;
+    color:var(--ink);background:var(--card);border:1px solid var(--rule2);border-radius:2px;
+    padding:3px 10px;cursor:pointer}
+  button.copy:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ button.copy:hover{color:#0d1312} }
+  button.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button.copy[data-ok]{background:var(--accent);border-color:var(--accent);color:#fff}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--rule);color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>All 23 edits for the Google Doc</h1>
+  <p class="lede">Left is what to find, right is what to replace it with. In document order, top to bottom.
+  Every Find string was checked to appear <strong>exactly once</strong> in the current draft, and no two
+  overlap, so you can work in any order.</p>
+  <div class="stats">
+    <span><b>23</b>replacements</span>
+    <span><b>23/23</b>verified unique</span>
+    <span><b>3,942&nbsp;&rarr;&nbsp;3,997</b>words, under 4,000</span>
+    <span><b id="prog">0/23</b>done</span>
+  </div>
+</header>
+
+<section class="first">
+  <h2>Do these first</h2>
+  <ol>
+    <li>Swap the Figure 6 image for <code>paper/figures/Figure6_papila_external_validation_calibrated.png</code>. The submission TIFF is already rebuilt from it.</li>
+    <li>File &rarr; Version history &rarr; <strong>Name current version</strong>. Replacing text drops any comment anchored to it, so reply &ldquo;done&rdquo; on those threads and resolve them afterwards.</li>
+    <li>Citations are live Zotero fields. No Find string here contains or starts right after a superscript, so all of them survive. No new citations are added.</li>
+  </ol>
+</section>
+
+<h2 class="sec">Abstract</h2>
+<article class="edit" id="e1">
+  <header class="ehead">
+    <span class="num">1</span>
+    <div class="etitle"><h3>Abstract: per-eye stages and their reported composition</h3><p class="why">Their model stages each eye, so ours must be graded the same way; and their composition is published, so nothing has to be guessed.</p></div>
+    <label class="done"><input type="checkbox" data-k="2a"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>MAE was 2.90 dB at normal/mild, 4.06 dB at moderate, and 8.43 dB at severe locations, lower than the comparator model in every band (3.09, 5.66, 9.15 dB). Under compositions consistent with its published values, our pooled MAE was 3.27-3.65 dB versus its 3.91 dB, whereas its error under our more severe mix rose to 4.69 dB.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>Graded per eye, as the comparator model grades, MAE was 2.66 dB in normal/mild, 5.14 dB in moderate and 7.19 dB in severe glaucoma, lower than that model in every stage (3.09, 5.66, 9.15 dB). Re-weighted to its reported severity composition, our pooled MAE was 3.45 dB (95% confidence interval 3.30-3.62) versus its 3.91 dB, whereas its error under our composition rose to 4.81 dB.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e2">
+  <header class="ehead">
+    <span class="num">2</span>
+    <div class="etitle"><h3>Abstract: the calibrated number</h3><p class="why">Adds the one calibrated decibel number.</p></div>
+    <label class="done"><input type="checkbox" data-k="4g"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>On PAPILA, predicted severity correlated with the measured 30-2 mean deviation (r 0.765 overall; r 0.766 in the glaucoma subgroup).</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>On PAPILA, predicted severity correlated with the measured 30-2 mean deviation (r 0.765 overall; r 0.766 in the glaucoma subgroup); after calibration on PAPILA patients, per-eye mean deviation error in held-out eyes was 2.96 dB.</pre></div>
+  </div>
+</article>
+<h2 class="sec">Methods</h2>
+<article class="edit" id="e3">
+  <header class="ehead">
+    <span class="num">3</span>
+    <div class="etitle"><h3>Fix a sentence Figure 6 makes untrue, and shorten it</h3><p class="why">Figure 6 now shows a predicted mean deviation, so &ldquo;mean deviations here are measured values&rdquo; is no longer true. Also 16 words shorter.</p></div>
+    <label class="done"><input type="checkbox" data-k="1c"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>Sensitivity should not be confused with two related quantities also reported in decibels: total deviation at a location is its sensitivity minus that expected in a healthy eye of the same age at the same location, and mean deviation is the average of an eye's total deviations, one number summarizing overall field loss. Our model predicts sensitivity; mean deviations quoted in this paper are measured values reported by the datasets themselves.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>Sensitivity should not be confused with total deviation, its difference from the value expected in a healthy eye of the same age at that location, or mean deviation, the average of an eye's total deviations. Our model predicts sensitivity; the mean deviations in this paper are measured values from the datasets, except in Figure 6, where predictions are mapped onto PAPILA's mean deviation scale.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e4">
+  <header class="ehead">
+    <span class="num">4</span>
+    <div class="etitle"><h3>Shorten the remap ending</h3><p class="why">Same meaning, 21 words shorter.</p></div>
+    <label class="done"><input type="checkbox" data-k="1b"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>The remaining 5 locations received no G1 point at all. All 5 sit 17.5 degrees from fixation, where the 24-2 samples eight locations but G1 samples only four, and each of those four G1 points was nearer to a different 24-2 location. These 5 were therefore filled with the value of the nearest 24-2 location that G1 does sample, 6.0 degrees away. At those 5 of the 52 locations the resulting 24-2 field is an approximate estimate inferred from neighboring G1 measurements rather than an independent measurement.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>The remaining 5 locations received no G1 point: they sit 17.5 degrees from fixation, where the 24-2 samples eight locations and G1 only four, and each of those four was nearer to a different 24-2 location. They were filled from the nearest 24-2 location G1 does sample, 6.0 degrees away, so at those 5 of the 52 locations the field is an estimate rather than a measurement.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e5">
+  <header class="ehead">
+    <span class="num">5</span>
+    <div class="etitle"><h3>Delete the leftover paragraph</h3><p class="why">A leftover paragraph from an earlier edit, still asserting the old wording. Select it and delete it.</p></div>
+    <label class="done"><input type="checkbox" data-k="1a"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>all lie on one ring 17.5 degrees from fixation where the 24-2 places eight locations and G1 only four. Each of these 5 points was filled with the value of the nearest measured 24-2 location.</pre></div>
+    <div class="col gone"><div class="colhead"><span>Replace with</span></div><p class="nothing">Nothing &mdash; delete it.</p></div>
+  </div>
+</article>
+<article class="edit" id="e6">
+  <header class="ehead">
+    <span class="num">6</span>
+    <div class="etitle"><h3>Trim: one interquartile range is enough</h3><p class="why">One interquartile range is enough.</p></div>
+    <label class="done"><input type="checkbox" data-k="5c"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>(1,115 fields across 263 eyes; median 4 per eye, interquartile range 3 to 5, range 3 to 9), acquired a median of 7.4 months apart (interquartile range 6.2 to 11.4 months) over a median 2.3 years of follow-up.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>(1,115 fields across 263 eyes; median 4 per eye, range 3 to 9), acquired a median of 7.4 months apart over a median 2.3 years of follow-up.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e7">
+  <header class="ehead">
+    <span class="num">7</span>
+    <div class="etitle"><h3>Methods: use their stated stages and reported composition</h3><p class="why">Park et al. do state their stages (&minus;6 and &minus;12 dB average total deviation) and do report their composition, so use both instead of solving for them.</p></div>
+    <label class="done"><input type="checkbox" data-k="2b"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>A pooled error is the average of the three stratum errors (normal/mild, moderate, severe) weighted by each stratum's share of test locations, so it can be recomputed for any severity mix. We applied Park et al.'s published stratum errors to our mix, and our stratum errors to their mix. They do not report their mix, but their published numbers constrain it: the shares must sum to one and, applied to their stratum errors of 3.09, 5.66 and 9.15 dB, must return their pooled 3.91 dB. We therefore enumerated the compatible mixes on a grid (half-percentage-point steps for the severe share, one-point steps for the moderate) and reported our pooled error across all 43 combinations that return 3.91 dB to within 0.02 dB. Neither model was retrained and no new data were used. Because Park et al. state no thresholds for their severity stages, the comparison assumes their bands correspond to ours, and both re-weighted figures are estimates, not measurements on a shared test set.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>A pooled error is the average of the three stage errors weighted by each stage's share of the test set, so it can be recomputed for any severity mix. Park et al. stage each eye on its average total deviation, at -6 and -12 dB, so we graded our own fields the same way, on each field's mean sensitivity rather than on each location; the boundaries match those quoted above. Their test-set composition is reported: of 6,436 fundus photographs, 4,956 normal to mild, 795 moderate and 685 severe. We applied their stage errors to our composition and ours to theirs. Neither model was retrained. Their pooled figure covers a smaller set of images than their stage errors, so it is not the composition-weighted average of them, and we do not rely on it.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e8">
+  <header class="ehead">
+    <span class="num">8</span>
+    <div class="etitle"><h3>Methods: one word, so a decibel number is not self-contradictory</h3><p class="why">One word, so the calibrated decibel number below does not contradict this sentence.</p></div>
+    <label class="done"><input type="checkbox" data-k="4a"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>we report correlation rather than a difference in decibels</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>we report correlation rather than a raw difference in decibels</pre></div>
+  </div>
+</article>
+<article class="edit" id="e9">
+  <header class="ehead">
+    <span class="num">9</span>
+    <div class="etitle"><h3>Methods: describe the calibration</h3><p class="why">Says in plain terms what the calibration is.</p></div>
+    <label class="done"><input type="checkbox" data-k="4b"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>Predictions were rescaled to GRAPE's sensitivity scale by a linear fit on GRAPE eyes alone, which sets the horizontal-axis units in Figure 6 and leaves the correlation unchanged.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>Predictions were rescaled to GRAPE's sensitivity scale by a linear fit on GRAPE eyes alone, which leaves the correlation unchanged. That scale does not carry over to PAPILA, so we also measured what it costs to put the model on a new cohort's own scale: a straight-line map from predicted to measured mean deviation, fitted on some PAPILA patients and scored only on eyes left out of it. Figure 6 uses this map fitted leaving one patient out at a time; we also varied how many patients were used to fit it.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e10">
+  <header class="ehead">
+    <span class="num">10</span>
+    <div class="etitle"><h3>Trim: the noise-floor paragraph says the same thing twice</h3><p class="why">The paragraph makes the same point twice.</p></div>
+    <label class="done"><input type="checkbox" data-k="5a"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>That figure is the disagreement between two noisy exams, whereas a model is compared with only one, so its error carries one such source of noise rather than two; we divided by the square root of two accordingly. The result is a bound on achievable error, not a model result.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>That figure is the disagreement between two noisy exams, whereas a model is compared with only one, so we divided by the square root of two.</pre></div>
+  </div>
+</article>
+<h2 class="sec">Results</h2>
+<article class="edit" id="e11">
+  <header class="ehead">
+    <span class="num">11</span>
+    <div class="etitle"><h3>Results: lead with the per-eye stages</h3><p class="why">Lead with the per-eye stages, which are the ones that match theirs.</p></div>
+    <label class="done"><input type="checkbox" data-k="2c"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>Our error was lower than Park et al.'s in all three severity strata: 2.90 vs 3.09 dB in normal/mild, 4.06 vs 5.66 dB in moderate, and 8.43 vs 9.15 dB in severe loss. It is therefore lower under any severity composition, and the same holds with our strata computed per eye rather than per location (2.66, 5.14 and 7.19 dB). Pooled MAE is nonetheless not comparable across cohorts with different severity mixes, so we re-weighted each model's own stratum errors to a common composition (Table 2).</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>Our error was lower than Park et al.'s in all three severity stages. Graded per eye, as theirs are, our MAE was 2.66 vs 3.09 dB in normal/mild, 5.14 vs 5.66 dB in moderate and 7.19 vs 9.15 dB in severe glaucoma; graded per location the ordering is unchanged (2.90, 4.06 and 8.43 dB). Our error is therefore lower under any severity composition. Pooled MAE is still not comparable across cohorts with different mixes, so we re-weighted each model's stage errors to a common composition (Table 2).</pre></div>
+  </div>
+</article>
+<article class="edit" id="e12">
+  <header class="ehead">
+    <span class="num">12</span>
+    <div class="etitle"><h3>Results: their composition, not a guess at it</h3><p class="why">Their reported composition instead of a solved range.</p></div>
+    <label class="done"><input type="checkbox" data-k="2d"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>do not report their composition, so we solved for every composition consistent with their published stratum and pooled errors. That bounds how severe their cohort can have been: it can hold at most 13.5% severe locations, and only if it holds no moderate ones at all, whereas ours holds 17.2%. Across those compositions our pooled MAE ranges from 3.27 to 3.65 dB, below their 3.91 dB in all of them, while their error under our composition rises to 4.69 dB.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>report a much milder test set than ours: 10.6% severe and 12.4% moderate photographs, against 16.0% and 29.0% of our records. Re-weighted to their composition our pooled MAE is 3.45 dB (95% CI 3.30-3.62) against their 3.91 dB, and their error under our composition rises to 4.81 dB (95% CI 4.50-5.14) against our 4.10 dB.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e13">
+  <header class="ehead">
+    <span class="num">13</span>
+    <div class="etitle"><h3>Results: the zero-interval retest value</h3><p class="why">2.82 dB cannot be reproduced by the method the paper describes; 2.69 is what it gives.</p></div>
+    <label class="done"><input type="checkbox" data-k="3a"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>two exams differed by 3.19 dB on average, or 2.82 dB extrapolated to a zero test interval to remove real progression. Retest differences were uneven, from 1.6 dB near 30 dB to 6.9 dB between 5 and 15 dB.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>two exams differed by 3.19 dB on average, or 2.69 dB extrapolated to a zero test interval to remove real progression. Binned on the mean of the two exams, differences ranged from 1.6 dB near 30 dB to 6.9 dB between 5 and 15 dB.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e14">
+  <header class="ehead">
+    <span class="num">14</span>
+    <div class="etitle"><h3>Results: the calibrated result</h3><p class="why">The new Figure 6 result, in three sentences.</p></div>
+    <label class="done"><input type="checkbox" data-k="4c"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>correlation was weak in the small suspect subgroup (r 0.27) and uninterpretable in the healthy subgroup (n=9).</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>correlation was weak in the small suspect subgroup (r 0.27) and uninterpretable in the healthy subgroup (n=9). Zero-shot the model ranked PAPILA eyes correctly but placed them about 8.5 dB below their measured mean deviations, so decibel differences were not interpretable. Fitting the straight-line map on PAPILA patients and scoring only eyes left out of it removed that offset (Figure 6): per-eye mean deviation error was 2.96 dB (95% CI 2.48-3.50). About 20 patients, or 40 eyes, sufficed.</pre></div>
+  </div>
+</article>
+<h2 class="sec">Discussion</h2>
+<article class="edit" id="e15">
+  <header class="ehead">
+    <span class="num">15</span>
+    <div class="etitle"><h3>Discussion opening</h3><p class="why">3.27&ndash;3.65 becomes 3.45.</p></div>
+    <label class="done"><input type="checkbox" data-k="2e"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>Trained only on open data, it reached a pooled pointwise MAE of 4.10 dB, and 3.27-3.65 dB under a severity mix matched to a recent private-data model, below that model's 3.91 dB.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>Trained only on open data, it reached a pooled pointwise MAE of 4.10 dB, and 3.45 dB re-weighted to the reported severity composition of a recent private-data model, below that model's 3.91 dB.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e16">
+  <header class="ehead">
+    <span class="num">16</span>
+    <div class="etitle"><h3>Discussion: the composition argument</h3><p class="why">The stages and the mix are reported, not assumed.</p></div>
+    <label class="done"><input type="checkbox" data-k="2f"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>That leaves composition. Pooled MAE depends on severity mix, and ours is the more severe cohort. Adjusted for it, our error is lower in every severity band and under every composition consistent with their published values.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>That leaves composition. Pooled MAE depends on severity mix, and ours is the more severe cohort: they report 10.6% severe photographs against our 16.0%. Their stages are graded on the same quantity as ours and their composition is reported, so each model can be scored under either mix; our error is lower in every stage and under both.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e17">
+  <header class="ehead">
+    <span class="num">17</span>
+    <div class="etitle"><h3>Discussion: what the re-weighting actually pairs</h3><p class="why">Describes what the re-weighting actually pairs.</p></div>
+    <label class="done"><input type="checkbox" data-k="2g"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>the re-weighted values come from published stratum errors rather than a shared test set,</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>the re-weighted values pair one study's stage errors with the other's composition rather than coming from a shared test set,</pre></div>
+  </div>
+</article>
+<article class="edit" id="e18">
+  <header class="ehead">
+    <span class="num">18</span>
+    <div class="etitle"><h3>Discussion: what transferred and what did not</h3><p class="why">What transferred, what did not, and what to do about it. Also fixes the stray double period.</p></div>
+    <label class="done"><input type="checkbox" data-k="4f"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>so the model orders unseen eyes by severity in a cohort it never saw..</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>so the model orders unseen eyes by severity in a cohort it never saw. Ranking transferred; the decibel scale did not, because the development cohort contains no healthy eyes and no eye in it is better than -3.1 dB. Measuring about 40 eyes in a new cohort fixed the scale, after which out-of-sample per-eye error was about 3 dB. That is a deployment step, not a limit on the structure-function signal.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e19">
+  <header class="ehead">
+    <span class="num">19</span>
+    <div class="etitle"><h3>Discussion: the floor moves with it</h3><p class="why">The floor is the retest number over root two, so it moves with it.</p></div>
+    <label class="done"><input type="checkbox" data-k="3b"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>cannot do better than roughly 2.0 to 2.25 dB.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>cannot do better than roughly 1.9 to 2.25 dB.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e20">
+  <header class="ehead">
+    <span class="num">20</span>
+    <div class="etitle"><h3>Trim: Limitations repeats the Methods wording</h3><p class="why">Limitations repeated the Methods wording.</p></div>
+    <label class="done"><input type="checkbox" data-k="5b"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>The G1-to-24-2 conversion is imperfect in two ways: 11 of the 52 analyzed locations average two or more G1 points, which smooths the target and would be expected to lower our reported error somewhat, and 5 carry the value of their nearest measured neighbor rather than an independent measurement.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>The G1-to-24-2 conversion is imperfect: 11 of the 52 analyzed locations average two or more G1 points, which smooths the target and would be expected to lower our reported error somewhat, and 5 are estimates rather than measurements.</pre></div>
+  </div>
+</article>
+<h2 class="sec">Figure 6 legend</h2>
+<article class="edit" id="e21">
+  <header class="ehead">
+    <span class="num">21</span>
+    <div class="etitle"><h3>Figure 6 legend: full replacement</h3><p class="why">New legend for the new figure.</p></div>
+    <label class="done"><input type="checkbox" data-k="4d"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>Predicted severity, the mean of an eye's 52 predicted sensitivities on GRAPE's scale, versus measured 30-2 mean deviation in the independent PAPILA cohort (164 eyes, 82 patients). Each point is one eye, colored by its clinical label; the dashed line is the least-squares fit. Overall Pearson r = 0.765, glaucoma subgroup r = 0.766.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>Predicted versus measured mean deviation for 164 eyes of 82 patients in PAPILA, an independent cohort, no eye of which was used in training. Each point is one eye, colored by its clinical label; the gray line is identity and the dashed line the least-squares fit. Predictions are shown after a straight-line map onto PAPILA's mean deviation scale, fitted leaving one patient out at a time so that no eye contributed to its own calibration; per-eye error is 2.96 dB (95% CI 2.48-3.50). Without that map the same predictions rank eyes just as well (overall Pearson r = 0.765, glaucoma subgroup r = 0.766) but sit about 8.5 dB below the identity line. The plotted points give r = 0.748 rather than 0.765 because each eye is calibrated by its own fit, so the composite is not a single straight line.</pre></div>
+  </div>
+</article>
+<article class="edit" id="e22">
+  <header class="ehead">
+    <span class="num">22</span>
+    <div class="etitle"><h3>Figure 6 abbreviations: GRAPE no longer appears</h3><p class="why">GRAPE no longer appears in this legend.</p></div>
+    <label class="done"><input type="checkbox" data-k="4e"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>dB = decibel; GRAPE = Glaucoma Real-world Appraisal Progression Ensemble; PAPILA = dataset with fundus images and clinical data of both eyes of the same patient.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>dB = decibel; PAPILA = dataset with fundus images and clinical data of both eyes of the same patient.</pre></div>
+  </div>
+</article>
+<h2 class="sec">Precis</h2>
+<article class="edit" id="e23">
+  <header class="ehead">
+    <span class="num">23</span>
+    <div class="etitle"><h3>Precis: it still claims a comparison the paper no longer makes</h3><p class="why">It claims a comparison the paper no longer makes.</p></div>
+    <label class="done"><input type="checkbox" data-k="1d"> done</label>
+  </header>
+  <div class="cols">
+    <div class="col old"><div class="colhead"><span>Find</span><button class="copy" type="button">Copy</button></div><pre>disease severity nearly as well as within its development cohort.</pre></div>
+    <div class="col new"><div class="colhead"><span>Replace with</span><button class="copy" type="button">Copy</button></div><pre>disease severity there, and after calibration on 40 of its eyes predicted it to within 3 dB.</pre></div>
+  </div>
+</article>
+
+<footer>
+  <p>New Figure 6 in one line: zero-shot the model ranks PAPILA eyes well (r 0.765) but sits about 8.5 dB
+  too low; a straight-line map fitted on PAPILA patients and scored only on eyes left out of it removes the
+  offset, giving 2.96 dB per-eye error (95% CI 2.48&ndash;3.50), and about 40 eyes are enough to fit it.</p>
+  <p>Numbers from <code>papila_figure6_calibrated.json</code>, <code>papila_calibration_transfer_grapemd.json</code>,
+  the frozen OOF caches, and Park et al. (PMC13342117). Generated 2026-08-30.</p>
+</footer>
+</div>
+<script>
+(function(){
+  var KEY='f2vf-doc-edits-done';
+  function rd(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return {}}}
+  function wr(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+  var boxes=[].slice.call(document.querySelectorAll('.done input')), prog=document.getElementById('prog'), st=rd();
+  function paint(){var n=0;boxes.forEach(function(b){var c=b.closest('.edit');
+    if(b.checked){n++;c.setAttribute('data-done','1')}else{c.removeAttribute('data-done')}});
+    prog.textContent=n+'/'+boxes.length;}
+  boxes.forEach(function(b){var k=b.getAttribute('data-k');if(st[k])b.checked=true;
+    b.addEventListener('change',function(){var s=rd();if(b.checked)s[k]=1;else delete s[k];wr(s);paint();});});
+  paint();
+  function copy(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){return navigator.clipboard.writeText(t)}
+    return new Promise(function(res,rej){var a=document.createElement('textarea');a.value=t;
+      a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);
+      a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);
+      ok?res():rej()});
+  }
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var pre=btn.closest('.col').querySelector('pre');
+      copy(pre.textContent).then(function(){btn.setAttribute('data-ok','');btn.textContent='Copied'})
+        .catch(function(){btn.textContent='Select it'})
+        .then(function(){setTimeout(function(){btn.removeAttribute('data-ok');btn.textContent='Copy'},1400)});
+    });
+  });
+})();
+</script>
+</body>
+</html>

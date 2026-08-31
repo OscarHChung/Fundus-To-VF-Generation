@@ -1,9 +1,7 @@
-garway_heath_sector,mae_db
-Inferior-arcuate,3.80
-Inferonasal,3.80
-Central-inferior,3.80
-Nasal-periphery,4.14
-Central-superior,4.15
-Superonasal,4.25
-Superior-arcuate,4.37
-Temporal-wedge,4.37
+garway_heath_sector,mae_db,n_points
+"Temporal (papillomacular)",3.79,3786
+"Nasal (temporal-wedge field)",3.79,2524
+"Superonasal",3.92,6941
+"Superotemporal",3.99,6310
+"Inferonasal",4.35,4417
+"Inferotemporal",4.43,8834

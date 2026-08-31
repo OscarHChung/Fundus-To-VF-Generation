@@ -21,74 +21,86 @@ of a table and drag to the bottom-right (or triple-click inside and select the w
 <b>Cmd/Ctrl+C</b>, then paste into Google Docs. It arrives as a real, editable Docs table. Repeat per
 table. (Prefer pixel-perfect images? Use the PNGs in this same folder.)</p>
 
-<h2>Table 1 — Sectoral MAE (Garway-Heath)</h2>
+<h2>Table 1 — Sectoral MAE (canonical Garway-Heath 6-sector map)</h2>
 <table>
-  <thead><tr><th>Garway-Heath sector</th><th>MAE (dB)</th></tr></thead>
+  <thead><tr><th>Garway-Heath sector</th><th>MAE (dB)</th><th>n points</th></tr></thead>
   <tbody>
-    <tr><td>Inferior-arcuate</td><td>3.80</td></tr>
-    <tr><td>Inferonasal</td><td>3.80</td></tr>
-    <tr><td>Central-inferior</td><td>3.80</td></tr>
-    <tr><td>Nasal-periphery</td><td>4.14</td></tr>
-    <tr><td>Central-superior</td><td>4.15</td></tr>
-    <tr><td>Superonasal</td><td>4.25</td></tr>
-    <tr><td>Superior-arcuate</td><td>4.37</td></tr>
-    <tr><td>Temporal-wedge</td><td>4.37</td></tr>
+    <tr><td>Temporal (papillomacular)</td><td>3.79</td><td>3,786</td></tr>
+    <tr><td>Nasal (temporal-wedge field)</td><td>3.79</td><td>2,524</td></tr>
+    <tr><td>Superonasal</td><td>3.92</td><td>6,941</td></tr>
+    <tr><td>Superotemporal</td><td>3.99</td><td>6,310</td></tr>
+    <tr><td>Inferonasal</td><td>4.35</td><td>4,417</td></tr>
+    <tr><td>Inferotemporal</td><td>4.43</td><td>8,834</td></tr>
   </tbody>
 </table>
-<p class="legend"><b>Legend.</b> Pooled per-location MAE within each Garway-Heath disc sector
-(out-of-fold, leak-free per-patient 5-fold CV). Error is lowest in inferior/central sectors and
-highest in the superior-arcuate and temporal-wedge sectors — the sectors corresponding to the
-superior field, where glaucomatous defects are common.</p>
+<p class="legend"><b>Legend.</b> Pooled out-of-fold MAE within each of the six canonical
+Garway-Heath optic-disc sectors, over all 32,812 analyzed locations from leak-free per-patient
+5-fold cross-validation; the location-weighted mean is the pooled 4.10 dB. Sectors are named for
+the optic-disc region they occupy, and the map crosses, so superior-field points map to
+inferior-disc sectors. Error is lowest in the temporal (papillomacular) and nasal sectors and
+highest in the inferotemporal and inferonasal sectors.</p>
 
 <h2>Table 2 — Comparison with prior fundus-to-VF studies</h2>
 <table>
   <thead><tr>
     <th>Study</th><th>Data (source)</th><th>Prediction target</th><th>Pooled MAE (dB)</th>
-    <th>Mild / Mod / Severe (dB)</th><th>External validation</th>
+    <th>Normal/mild / Mod / Severe (dB)</th><th>External validation</th>
   </tr></thead>
   <tbody>
     <tr class="highlight">
       <td>This study</td><td>GRAPE, open-access (631 records)</td><td>24-2 raw sensitivity</td>
-      <td>4.10 (composition-adjusted 3.27–3.65)</td><td>2.90 / 4.06 / 8.43</td><td>PAPILA, r 0.75</td>
+      <td>4.10 (3.45 at Park et al.'s reported composition)</td><td>2.66 / 5.14 / 7.19</td>
+      <td>PAPILA, public, r 0.765</td>
     </tr>
     <tr>
-      <td>Park et al. 2026 (10)</td><td>Private, 2 tertiary hospitals (~37.9k photos)</td>
-      <td>24-2 total deviation</td><td>3.91</td><td>3.09 / 5.66 / 9.15</td><td>None reported</td>
+      <td>Park et al. 2026 (6)</td><td>Private, 2 tertiary hospitals (37,879 photos)</td>
+      <td>24-2 total deviation</td><td>3.91 (4.81 at our composition)</td>
+      <td>3.09 / 5.66 / 9.15</td><td>None reported</td>
     </tr>
     <tr>
-      <td>Huang et al. 2025 (11)</td><td>Private (1,129 eyes)</td>
-      <td>Octopus 59-point sensitivity†</td><td>3.10–4.13</td><td>—</td><td>None reported</td>
+      <td>Huang et al. 2025 (7)</td><td>Private (1,129 eyes)</td>
+      <td>Octopus 59-point sensitivity†</td><td>3.90 internal, 4.42 external</td><td>—</td>
+      <td>Private second hospital (446 records)</td>
     </tr>
     <tr>
-      <td>Kang et al. 2024 (9)</td><td>Private</td><td>VF image (cGAN)‡</td>
-      <td>—</td><td>—</td><td>None reported</td>
+      <td>Kang et al. 2024 (5)</td><td>Private</td><td>VF image (cGAN)‡</td><td>—</td><td>—</td>
+      <td>None reported</td>
     </tr>
   </tbody>
 </table>
-<p class="legend"><b>Legend.</b> † Different device/point layout/dynamic range — not directly
-comparable to 24-2 dB. ‡ Image-translation output judged by PSNR 30.61 dB / SSIM 0.48, not clinical
-sensitivity error. Mild = each location's true sensitivity ≥22 dB; moderate 15–22; severe &lt;15. Our
-mild figure is statistically equivalent to Park et al.'s (within measurement error).</p>
+<p class="legend"><b>Legend.</b> † Different device, point layout and dynamic range — not directly
+comparable to 24-2 dB. Huang et al.'s 3.10 dB configuration also consumes clinical narratives and
+the eye's prior visual fields; its fundus-only configuration is 3.90 dB internal, 4.42 dB
+external. ‡ Image-translation output judged by MSE 57.99 and PSNR 30.61 dB, not clinical
+sensitivity error. Severity stages follow Park et al.: graded per eye on the average total
+deviation, boundaries −6 and −12 dB; our equivalent per-eye bands (mean measured sensitivity ≥22,
+15–22, &lt;15 dB) correspond to about −6 and −13 dB. Pooled MAE as published is not comparable
+across rows because it depends on each cohort's severity mix; the matched values are in
+parentheses.</p>
 
 <h2>Table 3 — Composition-adjusted comparison vs Park et al. 2026</h2>
 <table>
   <thead><tr>
-    <th>Severity stratum</th><th>Our MAE (dB)</th><th>Our % of points</th>
-    <th>Park et al. MAE (dB)</th><th>Δ (ours − theirs)</th>
+    <th>Severity stage (per eye)</th><th>Our MAE (dB)</th><th>Our share</th>
+    <th>Park et al. MAE (dB)</th><th>Their share</th><th>Δ (ours − theirs)</th>
   </tr></thead>
   <tbody>
-    <tr><td>Mild (≥22 dB)</td><td>2.90</td><td>61.2%</td><td>3.09</td><td>−0.19 (equivalent)</td></tr>
-    <tr><td>Moderate (15–22 dB)</td><td>4.06</td><td>21.6%</td><td>5.66</td><td>−1.60</td></tr>
-    <tr><td>Severe (&lt;15 dB)</td><td>8.43</td><td>17.2%</td><td>9.15</td><td>−0.73</td></tr>
-    <tr><td>Pooled, native mix</td><td>4.10</td><td>—</td><td>3.91</td><td>+0.19 (case-mix inversion)</td></tr>
-    <tr><td>Pooled, matched mix</td><td>3.27–3.65</td><td>—</td><td>3.91</td><td>≤ −0.26</td></tr>
-    <tr><td>Park et al. under our mix</td><td>—</td><td>—</td><td>4.69</td><td>—</td></tr>
+    <tr><td>Normal/mild</td><td>2.66</td><td>55.0%</td><td>3.09</td><td>77.0%</td><td>−0.43</td></tr>
+    <tr><td>Moderate</td><td>5.14</td><td>29.0%</td><td>5.66</td><td>12.4%</td><td>−0.52</td></tr>
+    <tr><td>Severe</td><td>7.19</td><td>16.0%</td><td>9.15</td><td>10.6%</td><td>−1.96</td></tr>
+    <tr><td>Pooled, own composition</td><td>4.10</td><td>—</td><td>3.91</td><td>—</td><td>+0.19 (case-mix inversion)</td></tr>
+    <tr class="highlight"><td>Pooled at their composition</td><td>3.45 (95% CI 3.30–3.62)</td><td>—</td><td>3.91</td><td>—</td><td>−0.46</td></tr>
+    <tr class="highlight"><td>Pooled at our composition</td><td>4.10</td><td>—</td><td>4.81 (95% CI 4.50–5.14)</td><td>—</td><td>−0.71</td></tr>
   </tbody>
 </table>
-<p class="legend"><b>Legend.</b> Each model recomputed under matched severity compositions using our
-own out-of-fold errors (no retraining). Pooled native MAEs are not directly comparable because the
-cohorts differ in severity mix; the matched-mix rows are. Point-level strata (each point bucketed by
-its own true sensitivity) — the convention Park et al.'s numbers are directly comparable under.</p>
+<p class="legend"><b>Legend.</b> Severity stages are Park et al.'s: graded per eye on the average
+total deviation with boundaries at −6 and −12 dB. Our per-eye bands correspond to about −6 and
+−13 dB, so any residual mismatch places more damaged eyes in our severe band. Their composition is
+from their Table 1: 4,956 normal/mild, 795 moderate and 685 severe of 6,436 test photographs. Each
+model is recomputed under the other's composition from its own published stage errors; neither was
+retrained and no new data were used. Intervals are 5,000-sample patient-clustered bootstraps of
+our out-of-fold predictions. Park et al.'s pooled 3.91 dB is reported over a smaller image set
+than their stage-specific errors, so it is not the composition-weighted average of them.</p>
 
 </body>
 </html>

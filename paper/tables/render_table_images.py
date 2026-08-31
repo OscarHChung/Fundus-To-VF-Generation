@@ -94,38 +94,49 @@ render(
     "Table2_comparison_prior_studies.png",
     "Table 2 — Comparison with prior fundus-to-VF studies",
     ["Study", "Data (source)", "Prediction target", "Pooled MAE (dB)",
-     "Mild / Mod / Severe (dB)", "External validation"],
+     "Normal/mild / Mod / Severe (dB)", "External validation"],
     [["This study", "GRAPE, open-access (631 records)", "24-2 raw sensitivity",
-      "4.10 (composition-adjusted 3.27–3.65)", "2.90 / 4.06 / 8.43", "PAPILA, r 0.75"],
-     ["Park et al. 2026 (10)", "Private, 2 tertiary hospitals (~37.9k photos)",
-      "24-2 total deviation", "3.91", "3.09 / 5.66 / 9.15", "None reported"],
-     ["Huang et al. 2025 (11)", "Private (1,129 eyes)", "Octopus 59-point sensitivity†",
-      "3.10–4.13", "—", "None reported"],
-     ["Kang et al. 2024 (9)", "Private", "VF image (cGAN)‡", "—", "—", "None reported"]],
-    col_widths=[1.7, 2.3, 1.7, 1.9, 1.5, 1.5],
-    wrap_widths=[16, 22, 16, 18, 14, 14],
+      "4.10 (3.45 at Park et al.'s reported composition)", "2.66 / 5.14 / 7.19",
+      "PAPILA, public, r 0.765"],
+     ["Park et al. 2026 (6)", "Private, 2 tertiary hospitals (37,879 photos)",
+      "24-2 total deviation", "3.91 (4.81 at our composition)", "3.09 / 5.66 / 9.15",
+      "None reported"],
+     ["Huang et al. 2025 (7)", "Private (1,129 eyes)", "Octopus 59-point sensitivity†",
+      "3.90 internal, 4.42 external", "—", "Private second hospital (446 records)"],
+     ["Kang et al. 2024 (5)", "Private", "VF image (cGAN)‡", "—", "—", "None reported"]],
+    col_widths=[1.7, 2.3, 1.7, 2.1, 1.6, 1.7],
+    wrap_widths=[16, 22, 16, 20, 15, 16],
     highlight_rows=[0],
-    legend="Legend. † Different device/point layout/dynamic range — not directly comparable to 24-2 dB. "
-           "‡ Image-translation output judged by\nPSNR 30.61 dB / SSIM 0.48, not clinical sensitivity "
-           "error. Mild = each location's true sensitivity ≥22 dB; moderate 15–22; severe <15.\n"
-           "Our mild figure is statistically equivalent to Park et al.'s (within measurement error).",
+    legend="Legend. † Different device, point layout and dynamic range — not directly comparable to "
+           "24-2 dB. Huang et al.'s 3.10 dB configuration also\nconsumes clinical narratives and prior "
+           "visual fields; its fundus-only configuration is 3.90 dB internal, 4.42 dB external. "
+           "‡ Image-translation\noutput judged by MSE 57.99 / PSNR 30.61 dB, not clinical sensitivity "
+           "error. Severity stages follow Park et al.: graded per eye on average total\ndeviation, "
+           "boundaries −6 and −12 dB; our per-eye bands (mean sensitivity ≥22, 15–22, <15 dB) "
+           "correspond to about −6 and −13 dB. Pooled MAE is\nquoted as published and is not comparable "
+           "across rows, because it depends on each cohort's severity mix; matched values in parentheses.",
 )
 
 # ---- Table 3 -------------------------------------------------------------
 render(
     "Table3_composition_adjusted.png",
     "Table 3 — Composition-adjusted comparison vs Park et al. 2026",
-    ["Severity stratum", "Our MAE (dB)", "Our % of points", "Park et al. MAE (dB)", "Δ (ours − theirs)"],
-    [["Mild (≥22 dB)", "2.90", "61.2%", "3.09", "−0.19 (equivalent)"],
-     ["Moderate (15–22 dB)", "4.06", "21.6%", "5.66", "−1.60"],
-     ["Severe (<15 dB)", "8.43", "17.2%", "9.15", "−0.73"],
-     ["Pooled, native mix", "4.10", "—", "3.91", "+0.19 (case-mix inversion)"],
-     ["Pooled, matched mix", "3.27–3.65", "—", "3.91", "≤ −0.26"],
-     ["Park et al. under our mix", "—", "—", "4.69", "—"]],
-    col_widths=[2.4, 1.5, 1.7, 2.0, 3.0], wrap_widths=[0, 0, 0, 0, 0],
-    legend="Legend. Each model recomputed under matched severity compositions using our own out-of-fold "
-           "errors (no retraining). Pooled\nnative MAEs are not directly comparable (cohorts differ in "
-           "severity mix); the matched-mix rows are. Point-level strata\n(each point bucketed by its own "
-           "true sensitivity) — the convention Park et al.'s numbers are directly comparable under.",
+    ["Severity stage (per eye)", "Our MAE (dB)", "Our share", "Park et al. MAE (dB)",
+     "Their share", "Δ (ours − theirs)"],
+    [["Normal/mild", "2.66", "55.0%", "3.09", "77.0%", "−0.43"],
+     ["Moderate", "5.14", "29.0%", "5.66", "12.4%", "−0.52"],
+     ["Severe", "7.19", "16.0%", "9.15", "10.6%", "−1.96"],
+     ["Pooled, own composition", "4.10", "—", "3.91", "—", "+0.19 (case-mix inversion)"],
+     ["Pooled at their composition", "3.45 (95% CI 3.30–3.62)", "—", "3.91", "—", "−0.46"],
+     ["Pooled at our composition", "4.10", "—", "4.81 (95% CI 4.50–5.14)", "—", "−0.71"]],
+    col_widths=[3.4, 2.9, 1.3, 3.0, 1.3, 3.1], wrap_widths=[0, 0, 0, 0, 0, 0],
+    highlight_rows=[4, 5],
+    legend="Legend. Severity stages are Park et al.'s: graded per eye on the average total deviation, "
+           "boundaries −6 and −12 dB. Our per-eye bands\n(mean measured sensitivity ≥22, 15–22, <15 dB) "
+           "correspond to about −6 and −13 dB, so any residual mismatch places more damaged eyes in\nour "
+           "severe band. Their composition is from their Table 1: 4,956 normal/mild, 795 moderate, 685 "
+           "severe of 6,436 test photographs. Each\nmodel is recomputed under the other's composition "
+           "from its own published stage errors; neither was retrained. Intervals are 5,000-sample\n"
+           "patient-clustered bootstraps of our out-of-fold predictions.",
 )
 print("done")
