@@ -34,6 +34,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from db_scale import DB_OFFSET, check_records   # absolute-dB constants below move with the data
 from torchvision import transforms
 from PIL import Image
 from tqdm import tqdm
@@ -80,7 +82,7 @@ ENC_LR = 1e-5
 ENC_WD = 1e-4
 
 # Projection warm start
-PROJ_INIT_BIAS = 18.0
+PROJ_INIT_BIAS = 18.0 + DB_OFFSET
 
 # Augmentation
 ROTATION_DEG = 5
@@ -92,7 +94,7 @@ TTA_ROTATIONS = [-5, 0, 5]
 # Loss
 HUBER_DELTA    = 1.0
 WEIGHT_SCALE   = 2.0
-MAX_DB         = 35.0
+MAX_DB         = 35.0 + DB_OFFSET
 
 # Per-eye CCC
 PER_EYE_CCC_WEIGHT = 0.15
@@ -142,7 +144,7 @@ TRAIN_MAE_GATE  = 5.5   # skip val when epoch train MAE is above this (still con
 FORCE_VAL_EVERY = 10    # validate every N epochs regardless of gate (sanity / monitor)
 
 # Clipping
-OUTLIER_CLIP_RANGE = (0, 35)
+OUTLIER_CLIP_RANGE = (0 + DB_OFFSET, 35 + DB_OFFSET)
 
 # ══════════════════════════════════════════════════════════════
 # TIER-1 IMPROVEMENTS (opt-in; see docs/specs/severe_point_improvement_plan.md)
@@ -326,6 +328,7 @@ class MultiImageDataset(Dataset):
                  disc_crop=False, denoised_lookup=None, disc_only=False, disc_jitter=0.0):
         with open(json_path, 'r') as f:
             self.data = json.load(f)
+        check_records(self.data, json_path)
         self.fundus_dir = fundus_dir
         self.transform  = transform
         self.mode       = mode
@@ -422,7 +425,7 @@ class MultiImageDataset(Dataset):
                 valid_mask = hvf_tensor < MASKED_VALUE_THRESHOLD
                 hvf_tensor = hvf_tensor + noise * valid_mask.float()
                 # Clamp to valid range
-                hvf_tensor = torch.clamp(hvf_tensor, 0.0, 35.0) * valid_mask.float() + \
+                hvf_tensor = torch.clamp(hvf_tensor, *OUTLIER_CLIP_RANGE) * valid_mask.float() + \
                              hvf_tensor * (~valid_mask).float()
             return self.transform(img), hvf_tensor, sample['laterality']
         else:
@@ -1032,7 +1035,7 @@ class PerPointVFModel(nn.Module):
 
     def _finish(self, pred, average_multi):
         pred = self.refinement(pred)
-        pred = torch.where(pred < 0.1, torch.zeros_like(pred), pred)
+        pred = torch.where(pred < 0.1 + DB_OFFSET, torch.full_like(pred, DB_OFFSET), pred)
         pred = torch.clamp(pred, OUTLIER_CLIP_RANGE[0], OUTLIER_CLIP_RANGE[1])
         if average_multi and pred.shape[0] > 1:
             pred = pred.mean(dim=0, keepdim=True)
@@ -2192,12 +2195,14 @@ def train(weighting='baseline', sector_combine='both', epochs=EPOCHS,
                             'use_dist': use_dist, 'dist_blend': dist_blend,
                             'mean_residual': mean_residual, 'global_head': global_head,
                             'lora': lora, 'lora_rank': lora_rank, 'lora_blocks': lora_blocks,
-                            'lora_alpha': lora_alpha, 'lora_dropout': lora_dropout}, out_best)
+                            'lora_alpha': lora_alpha, 'lora_dropout': lora_dropout,
+                            'db_offset': DB_OFFSET}, out_best)
                 torch.save({'model_state_dict': model.state_dict(),
                             'encoder_checkpoint': CHECKPOINT_PATH,
                             'val_mae': val_mae, 'val_corr': val_corr,
                             'use_dist': use_dist, 'dist_blend': dist_blend,
-                            'mean_residual': mean_residual, 'global_head': global_head}, out_inference)
+                            'mean_residual': mean_residual, 'global_head': global_head,
+                            'db_offset': DB_OFFSET}, out_inference)
                 print(f"  ✓ Saved! ({', '.join(save_reason)})")
                 print(f"    MAE={val_mae:.2f} | Slope={val_slope:.3f} | EyeCorr={val_eye_corr:.3f} | Score={composite:.2f}")
                 patience = 0

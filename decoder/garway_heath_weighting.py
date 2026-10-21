@@ -47,6 +47,9 @@ from collections import OrderedDict
 import numpy as np
 import torch
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from db_scale import DB_OFFSET
+
 # ==============================================================
 # PATHS
 # ==============================================================
@@ -174,7 +177,7 @@ LEGACY_SECTOR_WEIGHTS = {0: 0.75, 1: 0.75, 2: 1.10, 3: 1.55,
 #                    the positive bias / depth underestimation.
 # Set FLOOR_BOOST=0 and OVERPRED_PENALTY=0 (or pass --floor-boost 0 etc.) to
 # recover the pure sector-weighted run from before.
-FLOOR_DB         = 12.0
+FLOOR_DB         = 12.0 + DB_OFFSET   # absolute dB: moves with the data's reference (db_scale.py)
 FLOOR_BOOST      = 0.5
 OVERPRED_PENALTY = 0.15
 

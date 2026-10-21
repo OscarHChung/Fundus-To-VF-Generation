@@ -14,12 +14,14 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import training as T
+import db_scale
 import diagnostics as D
 from torch.utils.data import DataLoader
 
 
 def load_model(ckpt_path):
     ckpt = torch.load(ckpt_path, map_location='cpu', weights_only=False)
+    db_scale.check_ckpt(ckpt, ckpt_path)
     state = ckpt.get('model', ckpt.get('model_state_dict', ckpt))
     use_dist   = ckpt.get('use_dist', False)
     dist_blend = ckpt.get('dist_blend', T.DIST_BLEND)
@@ -76,7 +78,7 @@ def pooled_stats(preds, trues):
 
 
 def apply_calib(preds, mu_p, mu_t, b):
-    return [np.clip(mu_t + b * (p - mu_p), 0, 35) for p in preds]
+    return [np.clip(mu_t + b * (p - mu_p), *T.OUTLIER_CLIP_RANGE) for p in preds]
 
 
 def main():

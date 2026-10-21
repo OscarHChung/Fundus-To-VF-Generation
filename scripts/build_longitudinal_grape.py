@@ -6,7 +6,9 @@ visit's fundus photo with ITS OWN contemporaneous VF (fixing the expand_GRAPE la
 bug where every image was paired with the single baseline VF). Rows whose CFP is "/" have a
 VF but no photo and are skipped. Output schema matches training.MultiImageDataset.
 
-  python scripts/build_longitudinal_grape.py     # writes data/vf_tests/grape_longitudinal.json
+  python scripts/build_longitudinal_grape.py         # writes data/vf_tests/grape_longitudinal.json
+  python scripts/build_longitudinal_grape.py --hfa   # Humphrey-referenced copy (+3.98 dB, see
+                                                     # vf_test_converter.OCTOPUS_TO_HFA_DB)
 """
 import os, re, json, zipfile
 import numpy as np
@@ -18,6 +20,7 @@ XLSX = os.path.join(ROOT, "data", "vf_tests", "grape_data.xlsx")
 FUNDUS_DIR = os.path.join(ROOT, "data", "fundus", "grape_fundus_images")
 BASELINE_JSON = os.path.join(ROOT, "data", "vf_tests", "grape_new_vf_tests.json")
 OUT = os.path.join(ROOT, "data", "vf_tests", "grape_longitudinal.json")
+OUT_HFA = os.path.join(ROOT, "data", "vf_tests", "grape_longitudinal_hfa.json")
 
 
 def _colnum(ref):
@@ -28,7 +31,7 @@ def _colnum(ref):
     return col, int(m.group(2))
 
 
-def read_followup(xlsx_path):
+def read_followup(xlsx_path, db_offset=0.0):
     """Parse the 'Follow-up' worksheet with the stdlib (no openpyxl dependency).
 
     Returns list of dicts: {PatientID:int, subject:int, laterality:str, visit:int,
@@ -75,7 +78,7 @@ def read_followup(xlsx_path):
             "interval": float(d.get(4) or 0.0),
             "cfp": str(d.get(6, "/")).strip(),
             "g1": g1,
-            "hvf": C.g1_to_hvf(g1, lat),
+            "hvf": C.g1_to_hvf(g1, lat, db_offset),
         })
     return out
 
@@ -139,7 +142,7 @@ def load_denoise_target_lookup(json_path=None):
     return denoised_lookup_from_records(recs)
 
 
-def build(xlsx_path, fundus_dir, out_path):
+def build(xlsx_path, fundus_dir, out_path, db_offset=0.0):
     """Write per-visit records for every visit whose fundus photo exists on disk.
 
     Each record also carries `interval_years` (cumulative years from baseline) and its
@@ -149,7 +152,7 @@ def build(xlsx_path, fundus_dir, out_path):
     """
     from collections import defaultdict
     have = set(os.listdir(fundus_dir))
-    rows = read_followup(xlsx_path)
+    rows = read_followup(xlsx_path, db_offset)
     # full per-eye VF timeline (ALL visits, photo or not), sorted by visit
     timeline = defaultdict(list)
     for r in rows:
@@ -183,6 +186,8 @@ def build(xlsx_path, fundus_dir, out_path):
             "prior_visit": prior["visit"] if prior else None,
             "delta_t": float(r["interval"] - prior["interval"]) if prior else 0.0,
         })
+        if db_offset:
+            recs[-1]["db_offset"] = float(db_offset)      # Humphrey-referenced (db_scale.py)
     json.dump(recs, open(out_path, "w"), indent=2)
     n_prior = sum(x["has_prior"] for x in recs)
     print(f"records with a causal prior VF: {n_prior}/{len(recs)}")
@@ -197,4 +202,8 @@ def build(xlsx_path, fundus_dir, out_path):
 
 
 if __name__ == "__main__":
-    build(XLSX, FUNDUS_DIR, OUT)
+    import sys
+    if "--hfa" in sys.argv[1:]:
+        build(XLSX, FUNDUS_DIR, OUT_HFA, db_offset=C.OCTOPUS_TO_HFA_DB)
+    else:
+        build(XLSX, FUNDUS_DIR, OUT)

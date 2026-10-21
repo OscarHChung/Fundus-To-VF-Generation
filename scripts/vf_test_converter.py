@@ -112,10 +112,18 @@ _KD_RIGHT = cKDTree(VF24_2_RIGHT)
 _KD_LEFT = cKDTree(VF24_2_LEFT)
 
 
-def g1_to_hvf(g1_61, laterality):
+# Octopus 0 dB = 4,000 asb, Humphrey 0 dB = 10,000 asb -> the same eye reads 10*log10(2.5) dB
+# higher on the Humphrey ruler. Zeyen et al. 1995 (doi:10.1007/BF00185283) fit empirical
+# conversion formulas; their coefficients were not accessible, so the physical constant is used.
+OCTOPUS_TO_HFA_DB = float(10.0 * np.log10(10000.0 / 4000.0))   # 3.979 dB
+
+
+def g1_to_hvf(g1_61, laterality, db_offset=0.0):
     """Map 61 raw G1 sensitivity values (GRAPE column order, including the two blind-spot
     columns at indices 21 and 32) to an 8x9 HVF 24-2 grid (Python lists), 100.0 at masked
-    cells. This is the exact mapping the Baseline pipeline uses, factored out for reuse."""
+    cells. This is the exact mapping the Baseline pipeline uses, factored out for reuse.
+    `db_offset` (e.g. OCTOPUS_TO_HFA_DB) is added to every real sensitivity, never to the
+    masked sentinel; 0.0 = the raw Octopus-referenced values."""
     eye = str(laterality).strip().upper()
     eye = "OD" if eye.startswith("OD") else "OS"
     vf = np.asarray(g1_61, dtype=float)
@@ -138,7 +146,7 @@ def g1_to_hvf(g1_61, laterality):
         mapped[nan_mask] = griddata(kd.data[~nan_mask], mapped[~nan_mask],
                                     kd.data[nan_mask], method="nearest")
     grid = np.full(mask.shape, 100.0)
-    grid[mask] = mapped
+    grid[mask] = mapped + db_offset
     return grid.tolist()
 
 

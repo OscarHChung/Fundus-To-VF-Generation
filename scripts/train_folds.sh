@@ -4,6 +4,8 @@
 #   ./scripts/train_folds.sh                          # reported model, folds 0-4
 #   ./scripts/train_folds.sh p1disc ""                # the p1disc comparator (no denoising)
 #   ./scripts/train_folds.sh mytag "--disc-jitter" 2  # custom variant, folds 2-4
+#   VF_DB_OFFSET=hfa CV_DIR=decoder/results/cv_long_hfa WARM_TAG=long_global_hfa \
+#     ./scripts/train_folds.sh p1disc_denoise_hfa      # Humphrey-unit experiment (decoder/db_scale.py)
 #
 # Recipe = disc-crop-as-sole-view (--disc-only, tight crop 0.27) + severity head, LoRA r8 over the
 # last 8 blocks, warm-started per fold from the fundus-only base (long_global_f{f}); the reported
@@ -25,18 +27,20 @@ TAG="${1:-p1disc_denoise}"
 EXTRA="${2:---denoise-target}"
 FIRST="${3:-0}"
 LOGS=decoder/results/auto/logs
+CV_DIR="${CV_DIR:-decoder/results/cv_long}"
+WARM_TAG="${WARM_TAG:-long_global}"
 mkdir -p "$LOGS"
 
 for f in $(seq "$FIRST" 4); do
-  WARM=decoder/results/auto/long_global_f${f}_best.pth
+  WARM=decoder/results/auto/${WARM_TAG}_f${f}_best.pth
   if [[ ! -f $WARM ]]; then
     echo "MISSING warm-start $WARM — see the prerequisite block at the top of this script." >&2
     exit 1
   fi
   echo "===== FOLD $f start $(date) =====" > "$LOGS/${TAG}_f${f}.log"
   python decoder/train_lora_cached.py \
-    --train-json decoder/results/cv_long/fold${f}_train.json \
-    --val-json   decoder/results/cv_long/fold${f}_val.json \
+    --train-json $CV_DIR/fold${f}_train.json \
+    --val-json   $CV_DIR/fold${f}_val.json \
     --out-tag ${TAG}_f${f} --epochs 40 \
     --lora-rank 8 --lora-blocks 8 --lora-alpha 16 --lora-dropout 0.1 --lora-lr 2e-4 \
     --warm-start "$WARM" --select mae_slope \
@@ -46,5 +50,5 @@ for f in $(seq "$FIRST" 4); do
 done
 
 echo "All folds done. Score them with:"
-echo "  python decoder/eval_oof_cached.py --tag ${TAG} --no-tta"
+echo "  python decoder/eval_oof_cached.py --tag ${TAG} --no-tta --cv-dir $CV_DIR"
 echo "  python decoder/composition_report.py --tag ${TAG}"

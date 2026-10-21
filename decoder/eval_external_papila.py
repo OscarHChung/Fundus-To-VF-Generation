@@ -6,9 +6,15 @@ per-point-VF validation -- PAPILA has no 52-point field, only a scalar clinical 
 the champion's 52-point prediction to its per-eye MEAN (the model's implicit severity estimate) and
 compare that against PAPILA's true mean deviation.
 
-Champion = p1disc: 5 GRAPE-only fold checkpoints (decoder/results/auto/p1disc_f{0..4}_best.pth),
-each bundling the frozen RETFound encoder + the small disc-ROI decoder. GRAPE-only training means
-ALL of PAPILA is a valid external test (never seen in training, in any fold).
+Model = `--tag` (default p1disc_denoise, the paper's REPORTED model): 5 GRAPE-only fold checkpoints
+(decoder/results/auto/{tag}_f{0..4}_best.pth), each bundling the frozen RETFound encoder + the small
+disc-ROI decoder. GRAPE-only training means ALL of PAPILA is a valid external test (never seen in
+training, in any fold).
+
+History: this was first run on `p1disc` (r 0.753), the champion at the time. Those checkpoints were
+deleted in the 2026-07-27 replication cleanup (commit 1cf1960), which kept only p1disc_denoise --
+so that result is no longer reproducible. It was re-run on p1disc_denoise on 2026-08-02, which also
+removes the mismatch of externally validating a variant the paper does not report.
 
 FOV choice (documented per the task brief -- this is a real methodological decision, not an
 oversight): the champion's disc-only view is a FIXED laterality-mirrored crop of a MACULA-centered
@@ -39,49 +45,71 @@ genuinely different quantities, the resulting "mae_calibrated" is NOT expected t
 flattering number -- it is reported honestly as the secondary, scale-sensitive metric it is; r is
 the number that actually answers "does the fundus->severity map transfer to an unseen cohort."
 
-Usage (ONE torch process, foreground; ~10-20 min on this box -- 5 checkpoint loads x
-(164 PAPILA eyes + ~126 GRAPE-fold eyes) x 3 TTA views through frozen RETFound-ViT-L):
-  python decoder/eval_external_papila.py
-  python decoder/eval_external_papila.py --no-tta      # faster ablation, no rotation TTA
-  python decoder/eval_external_papila.py --n-boot 500   # fewer bootstrap resamples (faster)
+The GRAPE calibration no longer costs any inference: it is fit from the frozen torch-free OOF cache
+(results/auto/oof_cache_notta/{tag}_f{0..4}.npz, the repo's source of truth for every paper number),
+which reproduces {tag}_cv.json exactly. Only the 164-eye PAPILA pass needs torch.
+
+Usage -- run the folds ONE PER PROCESS (this box OOM-kills concurrent//long-lived torch processes;
+each fold writes a partial npz so a kill costs at most one fold):
+  for f in 0 1 2 3 4; do python decoder/eval_external_papila.py --fold $f --no-tta; done
+  python decoder/eval_external_papila.py --combine --no-tta   # report + figure from the partials
+  python decoder/eval_external_papila.py --replot             # figure only -- no inference at all
+  python decoder/eval_external_papila.py --tag p1disc         # a different model (needs its ckpts)
+
+Running with no mode flag does all 5 folds in-process then combines; prefer the loop above.
 
 Outputs:
   decoder/results/auto/papila_external_eval.json   -- full numeric report (read by
                                                        tests_external_eval.py::test_report_schema)
+  (both outputs get a `_<tag>` suffix before the extension when --tag is not the default)
   decoder/results/auto/papila_external_scatter.png  -- calibrated-pred vs true-MD scatter, by label
+                                                       (copied to paper/figures/ as Figure 6 --
+                                                       re-copy it there after regenerating)
 """
 import argparse
 import gc
 import json
 import os
-import re
 import sys
 
 import numpy as np
 import torch
 from PIL import Image
-from scipy.stats import pearsonr, spearmanr
 from torch.utils.data import DataLoader, Dataset
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import diagnostics as D
 import eval_ckpt as EC
+import papila_scatter_common as PSC
 import training as T
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT   = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
 AUTO_DIR    = os.path.join(CURRENT_DIR, "results", "auto")
-CV_LONG_DIR = os.path.join(CURRENT_DIR, "results", "cv_long")
 PAPILA_JSON = os.path.join(REPO_ROOT, "data", "external", "papila_records.json")
-CKPT_TMPL   = os.path.join(AUTO_DIR, "p1disc_f{f}_best.pth")
+OOF_DIR     = os.path.join(AUTO_DIR, "oof_cache_notta")
+
+DEFAULT_TAG = "p1disc_denoise"          # the paper's reported model
+ckpt_path   = lambda tag, f: os.path.join(AUTO_DIR, f"{tag}_f{f}_best.pth")
+oof_path    = lambda tag, f: os.path.join(OOF_DIR, f"{tag}_f{f}.npz")
+cv_path     = lambda tag: os.path.join(AUTO_DIR, f"{tag}_cv.json")
+part_path   = lambda tag, f: os.path.join(AUTO_DIR, f"papila_pred_{tag}_f{f}.npz")
 
 OUT_JSON = os.path.join(AUTO_DIR, "papila_external_eval.json")
 OUT_PNG  = os.path.join(AUTO_DIR, "papila_external_scatter.png")
 
+
+def out_paths(tag):
+    """(json, png) outputs: the published names for the default tag, `<name>_<tag>.<ext>` otherwise."""
+    if tag == DEFAULT_TAG:
+        return OUT_JSON, OUT_PNG
+    return (os.path.join(AUTO_DIR, f"papila_external_eval_{tag}.json"),
+            os.path.join(AUTO_DIR, f"papila_external_scatter_{tag}.png"))
+
 N_FOLDS  = 5
-N_BOOT   = 2000
-SEED     = 42
-LABELS   = ("healthy", "suspect", "glaucoma")
+N_BOOT   = PSC.N_BOOT
+SEED     = PSC.SEED
+LABELS   = PSC.LABELS
 
 
 # ============================================================== data
@@ -115,189 +143,219 @@ def _identity_collate(batch):
     return batch[0]
 
 
-def papila_patient_id(eye_id):
-    """'papila_RET002OD' -> 'RET002' (both eyes of a patient cluster together for bootstrap)."""
-    m = re.match(r"papila_(RET\d+)", eye_id)
-    assert m, f"unexpected PAPILA eye_id format: {eye_id!r}"
-    return m.group(1)
+papila_patient_id = PSC.papila_patient_id
 
 
 # ============================================================== model pass (one fold)
 @torch.no_grad()
-def run_fold(f, papila_records, papila_pred_sum, use_tta):
-    """Load fold f's p1disc checkpoint once and do BOTH jobs it's needed for:
-      (a) GRAPE OOF eval on this fold's held-out val split (feeds the GRAPE calibration fit --
-          reuses eval_ckpt.per_eye_preds unmodified, so it exercises the champion's real disc-ROI
-          eval path exactly as already reported in p1disc_cv.json);
-      (b) PAPILA full-image inference on all 164 eyes, accumulated into the running 5-fold sum
-          (the ensemble average IS "the model" per the task brief).
-    Returns this fold's (grape_preds, grape_trues) lists (per-eye 52-vectors, nan at masked pts).
-    """
-    ckpt_path = CKPT_TMPL.format(f=f)
-    print(f"[fold {f}] loading {os.path.basename(ckpt_path)} ...")
-    model = EC.load_model(ckpt_path)
-    model.eval()
+def run_fold_papila(tag, f, papila_records, use_tta):
+    """PAPILA full-image inference for ONE fold; writes a partial npz and returns the preds.
 
-    val_json = os.path.join(CV_LONG_DIR, f"fold{f}_val.json")
-    grape_preds, grape_trues = EC.per_eye_preds(model, val_json, use_tta=use_tta)
-    print(f"[fold {f}] GRAPE OOF: {len(grape_preds)} held-out eyes scored")
+    Only PAPILA needs torch now -- the GRAPE side of this script used to re-score each fold's
+    held-out split purely to fit the severity calibration, which the frozen OOF cache already
+    contains (see fit_grape_calibration). Dropping it halves the work and removes the largest
+    source of memory pressure.
+
+    One fold per process is the intended way to drive this: the partial npz means an OOM kill
+    costs at most the fold in flight, and an interrupted run resumes by re-running that fold.
+    """
+    ck = ckpt_path(tag, f)
+    if not os.path.exists(ck):
+        raise SystemExit(f"missing checkpoint {ck}\n(if this tag's folds were pruned in a repo "
+                         f"cleanup they must be retrained -- see the module docstring)")
+    print(f"[fold {f}] loading {os.path.basename(ck)} ...")
+    model = EC.load_model(ck)
+    model.eval()
 
     ds = PapilaFullImageDataset(papila_records, use_tta=use_tta)
     loader = DataLoader(ds, batch_size=1, shuffle=False, num_workers=0, collate_fn=_identity_collate)
+    eye_ids, preds = [], []
     for imgs, lat, eye_id in loader:
         imgs = imgs.to(T.DEVICE)
         latent = model._encode(imgs)
-        pred = model.decode_latent(latent, lat, average_multi=True).cpu().numpy()[0]   # (52,)
-        papila_pred_sum[eye_id] += pred
-    print(f"[fold {f}] PAPILA: {len(papila_records)} eyes scored")
+        preds.append(model.decode_latent(latent, lat, average_multi=True).cpu().numpy()[0])  # (52,)
+        eye_ids.append(eye_id)
+    print(f"[fold {f}] PAPILA: {len(eye_ids)} eyes scored")
+
+    out = part_path(tag, f)
+    np.savez_compressed(out, eye_id=np.array(eye_ids), pred=np.array(preds), tta=use_tta)
+    print(f"[fold {f}] -> {os.path.basename(out)}")
 
     del model
     gc.collect()
     if torch.backends.mps.is_available():
         torch.mps.empty_cache()
+    return dict(zip(eye_ids, preds))
 
-    return grape_preds, grape_trues
+
+def load_papila_partials(tag, use_tta):
+    """Ensemble = mean over the 5 folds' 52-point PAPILA predictions, per eye."""
+    acc, n = {}, 0
+    for f in range(N_FOLDS):
+        p = part_path(tag, f)
+        if not os.path.exists(p):
+            raise SystemExit(f"missing {p}\nrun:  python {os.path.basename(__file__)} --fold {f} "
+                             f"{'--no-tta' if not use_tta else ''}".rstrip())
+        d = np.load(p, allow_pickle=True)
+        if bool(d["tta"]) != use_tta:
+            raise SystemExit(f"{os.path.basename(p)} was built with tta={bool(d['tta'])} but this "
+                             f"run asks for tta={use_tta} -- rebuild that fold or match the flag.")
+        for e, pr in zip(d["eye_id"], d["pred"]):
+            acc[str(e)] = acc.get(str(e), 0.0) + pr
+        n += 1
+    return {e: v / n for e, v in acc.items()}
 
 
 # ============================================================== calibration
-def fit_grape_calibration(grape_preds, grape_trues):
+def fit_grape_calibration(tag):
     """slope, intercept such that intercept + slope*pred_mean_sensitivity ~= true GRAPE per-eye
     mean sensitivity ('GRAPE MD' by this codebase's convention), fit OLS over all 631 GRAPE eyes'
-    OOF predictions pooled across the 5 folds. Also returns a sanity-check comparison against the
-    previously-reported champion pooled stats (p1disc_cv.json: raw MAE 4.113, corr 0.684)."""
-    pred_mean = np.array([np.nanmean(p) for p in grape_preds])
-    true_mean = np.array([np.nanmean(t) for t in grape_trues])
+    OOF predictions pooled across the 5 folds.
+
+    Read from the frozen no-TTA OOF cache rather than re-running the model: `vp`/`vt` in each
+    {tag}_f{f}.npz are that fold's HELD-OUT (out-of-fold) per-eye 52-vectors, so pooling them over
+    the 5 folds gives every GRAPE eye scored by a model that never trained on it -- identical to
+    what the old in-process GRAPE pass computed, at zero inference cost.
+    """
+    preds, trues = [], []
+    for f in range(N_FOLDS):
+        p = oof_path(tag, f)
+        if not os.path.exists(p):
+            raise SystemExit(f"missing OOF cache {p} -- regenerate with "
+                             f"`python decoder/eval_oof_cached.py --tag {tag} --no-tta`")
+        d = np.load(p)
+        preds += list(d["vp"]); trues += list(d["vt"])
+
+    pred_mean = np.array([np.nanmean(p) for p in preds])
+    true_mean = np.array([np.nanmean(t) for t in trues])
     slope, intercept = np.polyfit(pred_mean, true_mean, 1)
     sev_corr = float(np.corrcoef(pred_mean, true_mean)[0, 1])
     sev_mae  = float(np.mean(np.abs(pred_mean - true_mean)))
 
-    pooled = D.pooled_metrics(grape_preds, grape_trues)
-    print(f"GRAPE OOF sanity check (should ~match p1disc_cv.json raw): "
-          f"MAE {pooled['mae']:.3f} corr {pooled['corr']:.3f} slope {pooled['slope']:.3f} "
-          f"(p1disc_cv.json: MAE 4.113 corr 0.684 slope 0.536)")
-    # Fix (final code review): this must ASSERT, not just print -- a silent encoder/timm/eval-path
-    # regression would otherwise still produce a "successful" external-validation report built on a
-    # champion that no longer reproduces its own reported CV number.
-    _p1disc_cv_path = os.path.join(AUTO_DIR, "p1disc_cv.json")
-    with open(_p1disc_cv_path) as _f:
-        _stored_raw = json.load(_f)["raw"]
-    _mae_tol = 0.01
-    _mae_delta = abs(pooled["mae"] - _stored_raw["mae"])
-    assert _mae_delta < _mae_tol, (
-        f"GRAPE OOF reproduction check FAILED: live pooled MAE {pooled['mae']:.4f} vs stored "
-        f"{_p1disc_cv_path} raw MAE {_stored_raw['mae']:.4f} (|Δ|={_mae_delta:.4f} >= tol "
-        f"{_mae_tol}) -- the champion checkpoints no longer reproduce their reported CV number "
-        f"(encoder/timm/eval-path regression?); fix that before trusting this external-validation "
-        f"run.")
+    pooled = D.pooled_metrics(preds, trues)
+    # Must ASSERT, not just print -- a silent eval-path/cache regression would otherwise still
+    # produce a "successful" external-validation report built on a model that no longer reproduces
+    # its own reported CV number.
+    with open(cv_path(tag)) as _f:
+        stored = json.load(_f)["raw"]
+    delta = abs(pooled["mae"] - stored["mae"])
+    assert delta < 0.01, (
+        f"GRAPE OOF reproduction check FAILED for {tag}: cache pooled MAE {pooled['mae']:.4f} vs "
+        f"stored {cv_path(tag)} raw MAE {stored['mae']:.4f} (|Δ|={delta:.4f} >= 0.01) -- fix that "
+        f"before trusting this external-validation run.")
+    print(f"GRAPE OOF ({tag}, n={len(pred_mean)}): pooled MAE {pooled['mae']:.4f} "
+          f"corr {pooled['corr']:.4f} slope {pooled['slope']:.4f}  [matches {tag}_cv.json]")
     print(f"GRAPE per-eye severity calibration: slope={slope:.4f} intercept={intercept:.3f} "
-          f"| sev_corr={sev_corr:.3f} sev_mae={sev_mae:.3f} (n={len(pred_mean)})")
+          f"| sev_corr={sev_corr:.3f} sev_mae={sev_mae:.3f}")
     return dict(slope=float(slope), intercept=float(intercept), n_eyes=int(len(pred_mean)),
                 sev_corr=sev_corr, sev_mae=sev_mae,
+                source=f"oof_cache_notta/{tag}_f{{0..4}}.npz (vp/vt, torch-free)",
                 sanity_pooled_mae=pooled["mae"], sanity_pooled_corr=pooled["corr"],
                 sanity_pooled_slope=pooled["slope"])
 
 
 # ============================================================== metrics
+# The shared helpers work on the quantity actually plotted, so this script's (slope, intercept)
+# calibration of raw predicted mean sensitivity is applied here before handing over. Behaviour is
+# unchanged: Pearson/Spearman are affine-invariant and the MAE was always measured on `cal`.
 def cluster_bootstrap(idx, patient_ids, pred_raw, true_md, slope, intercept,
                        n_boot=N_BOOT, seed=SEED):
-    """Patient-clustered bootstrap over a subset `idx` of eyes. Resamples unique patients (both of
-    a patient's eyes move together) with replacement `n_boot` times; returns (mean, lo, hi) 95% CI
-    for Pearson r, Spearman r, and calibrated MAE."""
-    idx = np.asarray(idx)
-    pid_sub = patient_ids[idx]
-    uniq = np.unique(pid_sub)
-    by = {p: idx[pid_sub == p] for p in uniq}
-    rng = np.random.default_rng(seed)
-
-    rs, rhos, maes = [], [], []
-    for _ in range(n_boot):
-        chosen = rng.choice(uniq, size=len(uniq), replace=True)
-        rows = np.concatenate([by[p] for p in chosen])
-        x, y = pred_raw[rows], true_md[rows]
-        if np.std(x) < 1e-9 or np.std(y) < 1e-9:
-            continue
-        rs.append(pearsonr(x, y)[0])
-        rhos.append(spearmanr(x, y).statistic)
-        cal = intercept + slope * x
-        maes.append(float(np.mean(np.abs(cal - y))))
-
-    def ci(vals):
-        lo, hi = np.percentile(vals, [2.5, 97.5])
-        return float(np.mean(vals)), float(lo), float(hi)
-
-    r_mean, r_lo, r_hi = ci(rs)
-    rho_mean, rho_lo, rho_hi = ci(rhos)
-    mae_mean, mae_lo, mae_hi = ci(maes)
-    return dict(r_pearson_boot=r_mean, r_pearson_ci=[r_lo, r_hi],
-                r_spearman_boot=rho_mean, r_spearman_ci=[rho_lo, rho_hi],
-                mae_calibrated_boot=mae_mean, mae_calibrated_ci=[mae_lo, mae_hi])
+    return PSC.cluster_bootstrap(idx, patient_ids, intercept + slope * pred_raw, true_md,
+                                 n_boot=n_boot, seed=seed)
 
 
 def subset_report(idx, patient_ids, pred_raw, true_md, slope, intercept, n_boot=N_BOOT):
-    idx = np.asarray(idx)
-    x, y = pred_raw[idx], true_md[idx]
-    r_p = float(pearsonr(x, y)[0]) if np.std(x) > 1e-9 and np.std(y) > 1e-9 else float("nan")
-    r_s = float(spearmanr(x, y).statistic) if np.std(x) > 1e-9 and np.std(y) > 1e-9 else float("nan")
-    cal = intercept + slope * x
-    mae_raw = float(np.mean(np.abs(x - y)))
-    mae_cal = float(np.mean(np.abs(cal - y)))
-    boot = cluster_bootstrap(idx, patient_ids, pred_raw, true_md, slope, intercept, n_boot=n_boot)
-    return dict(n_eyes=int(len(idx)), n_patients=int(len(np.unique(patient_ids[idx]))),
-                r_pearson=r_p, r_spearman=r_s, mae_raw=mae_raw, mae_calibrated=mae_cal,
-                r_pearson_ci=boot["r_pearson_ci"], r_spearman_ci=boot["r_spearman_ci"],
-                mae_calibrated_ci=boot["mae_calibrated_ci"])
+    return PSC.subset_report(idx, patient_ids, intercept + slope * pred_raw, true_md,
+                             x_raw=pred_raw, n_boot=n_boot)
 
 
 # ============================================================== plotting
-def save_scatter(pred_raw, true_md, labels, slope, intercept, out_path):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+# The two axes are DIFFERENT quantities on different ranges: x is calibrated predicted severity on
+# GRAPE's mean-SENSITIVITY scale (~0..35 dB, higher=healthier), y is PAPILA's true 30-2 mean
+# DEVIATION (~-30..+5 dB, 0=healthy). Deliberately NO equal aspect and NO identity line -- y=x has
+# no meaning between two different quantities. (The companion figure, decoder/papila_md_scatter.py,
+# re-expresses x as mean deviation, where an identity reference DOES mean something.)
+X_LABEL = "Predicted severity, GRAPE-calibrated  (dB, mean-sensitivity scale)"
+Y_LABEL = "Measured mean deviation, Humphrey 30-2  (dB)"
+TITLE   = "External validation on PAPILA — an independent cohort"
 
-    cal = intercept + slope * pred_raw
-    colors = {"healthy": "#2e7d32", "suspect": "#ed6c02", "glaucoma": "#c62828"}
-    fig, ax = plt.subplots(figsize=(7.2, 6.4))
-    for lab in LABELS:
-        m = labels == lab
-        if m.any():
-            ax.scatter(cal[m], true_md[m], s=22, alpha=0.75, color=colors[lab],
-                       edgecolors="white", linewidths=0.4, label=f"{lab} (n={m.sum()})")
-    lo = min(cal.min(), true_md.min()) - 1
-    hi = max(cal.max(), true_md.max()) + 1
-    sl2, ic2 = np.polyfit(cal, true_md, 1)
-    xs = np.array([lo, hi])
-    ax.plot(xs, sl2 * xs + ic2, "--", color="#444", lw=1.4,
-            label=f"PAPILA best fit: y={sl2:.2f}x+{ic2:.1f}")
-    r_p = pearsonr(cal, true_md)[0]
-    r_s = spearmanr(cal, true_md).statistic
-    ax.set_xlabel("Champion predicted severity, GRAPE-calibrated (dB, sensitivity scale)", fontsize=10)
-    ax.set_ylabel("PAPILA true mean deviation (dB)", fontsize=10)
-    ax.set_title("External validation: fundus→severity on PAPILA (independent cohort)\n"
-                 f"Pearson r={r_p:.3f}  Spearman ρ={r_s:.3f}  (n={len(true_md)} eyes)", fontsize=11)
-    ax.legend(loc="lower right", fontsize=8.5)
-    ax.grid(alpha=0.15)
-    fig.savefig(out_path, dpi=140, bbox_inches="tight")
-    print(f"saved {out_path}")
+
+def save_scatter(pred_raw, true_md, labels, slope, intercept, out_path, r_ci=None):
+    return PSC.save_scatter(intercept + slope * np.asarray(pred_raw, dtype=np.float64), true_md,
+                            labels, out_path, xlabel=X_LABEL, ylabel=Y_LABEL, title=TITLE,
+                            r_ci=r_ci, identity=False)
+
+
+def replot_from_cache(json_path=OUT_JSON, out_path=OUT_PNG):
+    """Redraw the scatter from the cached report -- no checkpoint loads, no inference, seconds.
+
+    (Importing this module still pulls in `training`, which costs ~6 s to bring up the frozen
+    RETFound weights; what `--replot` avoids is the 5 x checkpoint-load + 164-eye inference pass,
+    i.e. the 10-20 min part.)
+
+    Needs the `per_eye` block that main() writes (per-eye raw predicted severity + true MD +
+    label) plus the stored GRAPE calibration. Reports written before that block existed cannot
+    be replotted: the per-eye predictions are not recoverable from the aggregate metrics, so the
+    only path is a full main() re-run, which needs the p1disc fold checkpoints.
+    """
+    with open(json_path) as f:
+        rep = json.load(f)
+    pe = rep.get("per_eye")
+    if not pe:
+        raise SystemExit(
+            f"{json_path} has no 'per_eye' block -- it predates prediction caching, and the 164\n"
+            f"per-eye PAPILA predictions cannot be reconstructed from the aggregate metrics it does\n"
+            f"store. Regenerate it with:  python {os.path.basename(__file__)} --combine --no-tta")
+    calib = rep["grape_calibration"]
+    res = save_scatter(np.asarray(pe["pred_raw"], dtype=np.float64),
+                       np.asarray(pe["true_md"], dtype=np.float64),
+                       np.asarray(pe["label"]),
+                       calib["slope"], calib["intercept"], out_path,
+                       r_ci=rep["overall"].get("r_pearson_ci"))
+    # Guard: replot is an AXES-only operation. If r moved, the underlying analysis changed.
+    stored_r = rep["overall"]["r_pearson"]
+    assert abs(res["r_pearson"] - stored_r) < 1e-6, (
+        f"replot changed Pearson r ({res['r_pearson']:.6f} vs stored {stored_r:.6f}) -- this is "
+        f"supposed to touch axis limits only; the analysis has drifted.")
+    return res
 
 
 # ============================================================== main
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--tag", default=DEFAULT_TAG, help=f"model tag (default {DEFAULT_TAG})")
     ap.add_argument("--no-tta", action="store_true")
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
+    ap.add_argument("--fold", type=int, default=None,
+                    help="run PAPILA inference for ONE fold and write its partial npz, then exit "
+                         "(the OOM-safe way to drive this on a memory-tight box)")
+    ap.add_argument("--combine", action="store_true",
+                    help="build the report + figure from the 5 per-fold partials (no inference)")
+    ap.add_argument("--replot", action="store_true",
+                    help="redraw the scatter from the cached report only -- no checkpoint loads, "
+                         "no inference (needs a report with a 'per_eye' block)")
     a = ap.parse_args()
     use_tta = not a.no_tta
+    tag = a.tag
+
+    out_json, out_png = out_paths(tag)
+
+    if a.replot:
+        replot_from_cache(out_json, out_png)
+        return
 
     papila_records = json.load(open(PAPILA_JSON))
-    papila_pred_sum = {r["eye_id"]: np.zeros(T.NUM_VALID_POINTS, dtype=np.float64) for r in papila_records}
 
-    all_grape_preds, all_grape_trues = [], []
-    for f in range(N_FOLDS):
-        gp, gt = run_fold(f, papila_records, papila_pred_sum, use_tta)
-        all_grape_preds += gp
-        all_grape_trues += gt
+    if a.fold is not None:
+        run_fold_papila(tag, a.fold, papila_records, use_tta)
+        return
 
-    calib = fit_grape_calibration(all_grape_preds, all_grape_trues)
+    if not a.combine:                       # convenience path: all folds in-process, then combine
+        for f in range(N_FOLDS):
+            run_fold_papila(tag, f, papila_records, use_tta)
+
+    ens = load_papila_partials(tag, use_tta)
+    calib = fit_grape_calibration(tag)
     slope, intercept = calib["slope"], calib["intercept"]
 
     eye_ids   = [r["eye_id"] for r in papila_records]
@@ -306,7 +364,7 @@ def main():
     patient_ids = np.array([papila_patient_id(e) for e in eye_ids])
     # ensemble = mean over the 5 folds' 52-point predictions, per eye (task-13 brief step 1);
     # eye's predicted severity = mean of its (ensembled) 52 predicted sensitivities.
-    pred_raw = np.array([papila_pred_sum[e].mean() / N_FOLDS for e in eye_ids], dtype=np.float64)
+    pred_raw = np.array([ens[e].mean() for e in eye_ids], dtype=np.float64)
 
     overall = subset_report(np.arange(len(eye_ids)), patient_ids, pred_raw, true_md,
                             slope, intercept, n_boot=a.n_boot)
@@ -318,7 +376,7 @@ def main():
 
     report = dict(
         method=dict(
-            champion="p1disc (5 GRAPE-only fold checkpoints, ensembled by averaging 52-pt preds)",
+            model=f"{tag} (5 GRAPE-only fold checkpoints, ensembled by averaging 52-pt preds)",
             fov="FULL PAPILA image (already disc-centered) through the model's non-crop decode "
                 "path -- GRAPE's fixed macula-relative disc-crop coords are NOT applied (see "
                 "module docstring)",
@@ -331,14 +389,20 @@ def main():
         grape_calibration=calib,
         overall=overall,
         by_label=by_label,
+        # Persisted so the figure can be redrawn with `--replot` (torch-free, seconds) instead of
+        # re-running 5 checkpoint loads of inference. Everything the scatter needs lives here;
+        # the calibration slope/intercept are in `grape_calibration` above.
+        per_eye=dict(eye_id=list(eye_ids), label=labels.tolist(),
+                     pred_raw=pred_raw.tolist(), true_md=true_md.tolist()),
     )
-    json.dump(report, open(OUT_JSON, "w"), indent=2)
-    print(f"\nsaved {OUT_JSON}")
+    json.dump(report, open(out_json, "w"), indent=2)
+    print(f"\nsaved {out_json}")
 
-    save_scatter(pred_raw, true_md, labels, slope, intercept, OUT_PNG)
+    save_scatter(pred_raw, true_md, labels, slope, intercept, out_png,
+                 r_ci=overall["r_pearson_ci"])
 
     print("\n" + "=" * 90)
-    print("PAPILA EXTERNAL VALIDATION -- fundus->severity (p1disc 5-fold ensemble)")
+    print(f"PAPILA EXTERNAL VALIDATION -- fundus->severity ({tag} 5-fold ensemble)")
     print("=" * 90)
     o = overall
     print(f"OVERALL   n={o['n_eyes']} ({o['n_patients']} patients) | "
