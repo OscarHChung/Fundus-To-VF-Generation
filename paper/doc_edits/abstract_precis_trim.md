@@ -1,0 +1,22 @@
+## Participants: 
+OLD: 631 fundus-VF pairs (same visit's fundus and VF) from 263 eyes of 144 glaucoma patients (GRAPE dataset) for training; 164 eyes of 82 patients (PAPILA dataset) for validation.
+NEW: 631 fundus-VF pairs (same visit's fundus and VF) from 263 eyes of 144 glaucoma patients (GRAPE dataset) for development; 164 eyes of 82 patients (PAPILA dataset) for external validation.
+
+## Methods: 
+OLD: We cropped each photograph around the optic disc and encoded it with RETFound, a retinal-image pretrained network trained only on small low-rank adaptation layers. One trainable query per 24-2 location (pointed in advance at the retinal region serving it) read the encoded image. The model learned to reproduce measured sensitivity at the 52 analyzed locations, weighting errors more heavily in the arcuate and peripheral disc sectors. Training targets were smoothed along each eye's field sequence and validation used the raw measured fields. To compare with a 2026 private-data model, we re-weighted both models' stage errors to a common severity mix.
+NEW: We cropped each photograph around the optic disc and encoded it with RETFound, a retinal foundation model adapted through small low-rank adaptation layers. One trainable query per 24-2 location, initialized at the retinal region serving it, predicted sensitivity at the 52 analyzed locations. Training targets were smoothed across each eye's visits; validation used the raw measured fields. To compare with a 2026 private-data model, we re-weighted both models' stage errors to a common severity mix.
+
+## Results: 
+OLD: Pooled pointwise MAE was 4.06 dB (95% confidence interval 3.75-4.40), Pearson correlation 0.69, and calibrated slope 0.65. Graded per field on mean total deviation at -6 and -12 dB, the boundaries the private-data model's authors use, our MAE was 2.53, 4.23, and 7.24 dB in normal/mild, moderate, and severe glaucoma, against its 3.09, 5.66, and 9.15 dB. Re-weighted to its severity composition, our pooled MAE was 3.24 dB (95% confidence interval 3.09-3.42) versus its 3.91 dB; its error under our composition was 5.20 dB. On PAPILA without retraining, the predicted mean deviation correlated with the measured 30-2 mean deviation (r 0.766 overall; 0.768 in the glaucoma subgroup). Because GRAPE has no healthy eyes, predictions ran low; after calibration on other patients, held-out per-eye error was 2.94 dB, versus 4.33 dB for a constant prediction calibrated the same way.
+NEW: Pooled pointwise MAE was 4.06 dB (95% confidence interval [CI] 3.75-4.40), Pearson correlation 0.69, and calibrated slope 0.65. At the private-data model's severity cutoffs (mean total deviation -6 and -12 dB), our MAE was 2.53, 4.23, and 7.24 dB in normal/mild, moderate, and severe glaucoma, against its 3.09, 5.66, and 9.15 dB. Re-weighted to its severity composition, our pooled MAE was 3.24 dB (95% CI 3.09-3.42) versus its 3.91 dB. On PAPILA without retraining, predicted mean deviation correlated with measured 30-2 mean deviation (r 0.766 overall; 0.768 in the glaucoma subgroup). Because GRAPE has no healthy eyes, predictions ran low; after leave-one-patient-out calibration, per-eye error was 2.94 dB versus 4.33 dB for a constant prediction calibrated the same way.
+
+## Conclusions: 
+OLD: A model trained on only open data predicted 24-2 visual fields from fundus photographs with lower error than a private-data model at matched severity and ranked severity on a public independent cohort – the first fully reproducible external validation. Such models could support clinical screening for perimetry where access is limited.
+NEW: A model trained on only open data predicted 24-2 visual fields from fundus photographs with lower error than a private-data model at matched severity and tracked severity in an independent public cohort. Such models could help triage patients for perimetry where access is limited.
+
+## Precis
+OLD: An open-source deep learning model predicted Humphrey 24-2 visual fields from single fundus
+photographs and, tested without retraining on an independent public Spanish cohort, ranked
+disease severity there, and after calibration on other patients predicted each eye's mean deviation with a mean absolute error of 2.9 dB.
+
+NEW: An open-source deep learning model predicted Humphrey 24-2 visual fields from single fundus photographs with lower error than a private-data model at matched severity, and ranked disease severity in an independent public cohort without retraining.
