@@ -21,10 +21,12 @@ from torch.utils.data import DataLoader, WeightedRandomSampler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))                       # decoder/
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))       # repo root
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))  # build_longitudinal_grape
 import training as T
 import diagnostics as D
 from garway_heath_weighting import sector_weight_tensors
 import build_longitudinal_grape as BL
+import db_scale
 
 AUTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "auto")
 
@@ -182,7 +184,12 @@ def main():
         with open(T.DENOISED_TARGETS_PATH) as f:
             denoised_lookup = json.load(f)
     elif a.denoise_target:
-        denoised_lookup = BL.load_denoise_target_lookup()
+        # Humphrey-unit runs (VF_DB_OFFSET != 0) join the HFA build; check_records refuses a mix.
+        src = BL.OUT_HFA if db_scale.DB_OFFSET else BL.OUT
+        with open(src) as f:
+            _recs = json.load(f)
+        db_scale.check_records(_recs, src)
+        denoised_lookup = BL.denoised_lookup_from_records(_recs)
         print(f"✓ Task7: trajectory-denoised TRAIN targets ON ({len(denoised_lookup)} keys "
               f"from grape_longitudinal.json hvf_denoised) — val/eval keep RAW VF", flush=True)
     rnfl_lookup = None
@@ -212,6 +219,7 @@ def main():
               f"{a.ordinal_weight}×CORAL BCE aux (same GH per-point weighting)", flush=True)
     if a.warm_start:
         ck = torch.load(a.warm_start, map_location='cpu', weights_only=False)
+        db_scale.check_ckpt(ck, a.warm_start)
         sd = ck.get('model', ck.get('model_state_dict', ck))
         # load only matching-shape keys (the decoder; encoder qkv differs due to LoRA wrapping)
         own = model.state_dict()
@@ -337,7 +345,8 @@ def main():
                             'disc_only': a.disc_only,
                             'disc_half': (a.disc_half if a.disc_half is not None else T.DISC_HALF),
                             'ordinal_head': a.ordinal_head,
-                            'ordinal_weight': a.ordinal_weight},
+                            'ordinal_weight': a.ordinal_weight,
+                            'db_offset': db_scale.DB_OFFSET},
                            out_best)
                 tag = " ✓ saved"
             if ema: ema.restore()       # back to raw weights for continued training
