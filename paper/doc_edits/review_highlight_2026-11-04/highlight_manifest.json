@@ -1,0 +1,645 @@
+{
+ "rev_before": "AHj4eMRoHqrMkpRaYXP05eC6wfSMp7YFGiDaziajp2B7LH2AINe8a3aBwkqrW5WoAQTlQkB0CMX7gum6rFyfcbCSZ2tFQZYH1UGPj3C2TlY",
+ "color": {
+  "red": 1.0,
+  "green": 0.93,
+  "blue": 0.55
+ },
+ "tab": "t.0",
+ "doc_ranges": [
+  [
+   862,
+   923
+  ],
+  [
+   2036,
+   2064
+  ],
+  [
+   3138,
+   3171
+  ],
+  [
+   3194,
+   3299
+  ],
+  [
+   3510,
+   3585
+  ],
+  [
+   4033,
+   4065
+  ],
+  [
+   4105,
+   4139
+  ],
+  [
+   4316,
+   4322
+  ],
+  [
+   4743,
+   4757
+  ],
+  [
+   4758,
+   4759
+  ],
+  [
+   4854,
+   4875
+  ],
+  [
+   4962,
+   5054
+  ],
+  [
+   5075,
+   5079
+  ],
+  [
+   5094,
+   5137
+  ],
+  [
+   5180,
+   5186
+  ],
+  [
+   5442,
+   5508
+  ],
+  [
+   5555,
+   5597
+  ],
+  [
+   6047,
+   6058
+  ],
+  [
+   6083,
+   6103
+  ],
+  [
+   6144,
+   6146
+  ],
+  [
+   6398,
+   6432
+  ],
+  [
+   6446,
+   6530
+  ],
+  [
+   6856,
+   6915
+  ],
+  [
+   7198,
+   7227
+  ],
+  [
+   7564,
+   7586
+  ],
+  [
+   7599,
+   7642
+  ],
+  [
+   7663,
+   7802
+  ],
+  [
+   7849,
+   7856
+  ],
+  [
+   8164,
+   8171
+  ],
+  [
+   8260,
+   8264
+  ],
+  [
+   8294,
+   8311
+  ],
+  [
+   8339,
+   8369
+  ],
+  [
+   8547,
+   8553
+  ],
+  [
+   8798,
+   8804
+  ],
+  [
+   9152,
+   9157
+  ],
+  [
+   9235,
+   9290
+  ],
+  [
+   9420,
+   9450
+  ],
+  [
+   9465,
+   9599
+  ],
+  [
+   9614,
+   9622
+  ],
+  [
+   9664,
+   9687
+  ],
+  [
+   9712,
+   9725
+  ],
+  [
+   9754,
+   9757
+  ],
+  [
+   9775,
+   9825
+  ],
+  [
+   9839,
+   9851
+  ],
+  [
+   9868,
+   9872
+  ],
+  [
+   9896,
+   9906
+  ],
+  [
+   10062,
+   10074
+  ],
+  [
+   10182,
+   10187
+  ],
+  [
+   10222,
+   10255
+  ],
+  [
+   10408,
+   10446
+  ],
+  [
+   10502,
+   10529
+  ],
+  [
+   10804,
+   10839
+  ],
+  [
+   10971,
+   11008
+  ],
+  [
+   11529,
+   11720
+  ],
+  [
+   11921,
+   11925
+  ],
+  [
+   11959,
+   12015
+  ],
+  [
+   12078,
+   12161
+  ],
+  [
+   12251,
+   12254
+  ],
+  [
+   13877,
+   13888
+  ],
+  [
+   13921,
+   13925
+  ],
+  [
+   14044,
+   14065
+  ],
+  [
+   14089,
+   14095
+  ],
+  [
+   14225,
+   14257
+  ],
+  [
+   14363,
+   14392
+  ],
+  [
+   14421,
+   14424
+  ],
+  [
+   14467,
+   14475
+  ],
+  [
+   14543,
+   14563
+  ],
+  [
+   14591,
+   14612
+  ],
+  [
+   14828,
+   14860
+  ],
+  [
+   14890,
+   15128
+  ],
+  [
+   15268,
+   15278
+  ],
+  [
+   15344,
+   15347
+  ],
+  [
+   15389,
+   15426
+  ],
+  [
+   15449,
+   15600
+  ],
+  [
+   15633,
+   15697
+  ],
+  [
+   16827,
+   16853
+  ],
+  [
+   16935,
+   16937
+  ],
+  [
+   16978,
+   17071
+  ],
+  [
+   17450,
+   17461
+  ],
+  [
+   17503,
+   17528
+  ],
+  [
+   17549,
+   17572
+  ],
+  [
+   18419,
+   18422
+  ],
+  [
+   18474,
+   18576
+  ],
+  [
+   18577,
+   18579
+  ],
+  [
+   18595,
+   18598
+  ],
+  [
+   18759,
+   18811
+  ],
+  [
+   19200,
+   19261
+  ],
+  [
+   19470,
+   19771
+  ],
+  [
+   19800,
+   20002
+  ],
+  [
+   20023,
+   20124
+  ],
+  [
+   20499,
+   20521
+  ],
+  [
+   20546,
+   20558
+  ],
+  [
+   20598,
+   20600
+  ],
+  [
+   21039,
+   21043
+  ],
+  [
+   21237,
+   21247
+  ],
+  [
+   21357,
+   21463
+  ],
+  [
+   21550,
+   21655
+  ],
+  [
+   21698,
+   21731
+  ],
+  [
+   21782,
+   21788
+  ],
+  [
+   21805,
+   21808
+  ],
+  [
+   21864,
+   21992
+  ],
+  [
+   21994,
+   22042
+  ],
+  [
+   22044,
+   22045
+  ],
+  [
+   22156,
+   22190
+  ],
+  [
+   22191,
+   22300
+  ],
+  [
+   22302,
+   22382
+  ],
+  [
+   22512,
+   22584
+  ],
+  [
+   22997,
+   23037
+  ],
+  [
+   23221,
+   23227
+  ],
+  [
+   23300,
+   23307
+  ],
+  [
+   23337,
+   23349
+  ],
+  [
+   23386,
+   23463
+  ],
+  [
+   24038,
+   24127
+  ],
+  [
+   33109,
+   33115
+  ],
+  [
+   33163,
+   33339
+  ],
+  [
+   33390,
+   33506
+  ]
+ ],
+ "highlighted_text": [
+  "AUC = area under the receiver operating characteristic curve;",
+  "with attention biased toward",
+  "overall, against 0.80 internally;",
+  "subgroup) and identified eyes with mean deviation of -6 dB or worse with an area under the curve of 0.89.",
+  "cohort, to our knowledge the first external test of a fundus-to-24-2 model.",
+  "Fundus photography, by contrast,",
+  "in diabetic retinopathy screening.",
+  "within",
+  "test locations6.",
+  "None of these studies",
+  "Only the last was tested at another hospital, in the same country and on the same perimeter.",
+  "also",
+  "test set's severity mix: a cohort with more",
+  "error.",
+  "its error with that of a published model at the same severity mix,",
+  "cohort from another country and perimeter.",
+  "Fields from",
+  "photograph were used",
+  "to",
+  "The external cohort was the 164 of",
+  "(82 patients) with a recorded mean deviation: 155 glaucoma or suspect and 9 healthy.",
+  "because the original investigators had already obtained it.",
+  "the unweighted average. Where",
+  "remapped each G1 field",
+  "grid (Figure 1). Each G1 point was assigned",
+  "location; locations receiving several points took their mean, and locations receiving none took the value of the nearest location that did.",
+  "scales:",
+  "Because",
+  "with",
+  "width and height,",
+  "region without disc detection.",
+  "field.",
+  "rank-8",
+  "learn",
+  "query's attention was biased toward the correct region.",
+  "A fixed Gaussian bias centered",
+  "(standard deviation 3 patches) was added to each query's attention scores, concentrating attention there while still letting the query",
+  "patches.",
+  "A whole-photograph head",
+  "location, and",
+  "one",
+  "locations to counter a small-data model's tendency",
+  "near-average",
+  "eye.",
+  "Huber loss",
+  "eight-sector",
+  "where",
+  "had the largest errors; they were",
+  "A per-eye concordance-correlation term",
+  "predictions that matched an",
+  "a straight line robust to outliers,",
+  "targets were smoothed; validation was",
+  "only: a base model on the whole photograph, then the disc-crop model initialized from it. For each fold we kept the epoch minimizing MAE minus half the slope on that fold's held-out patients,",
+  "mean",
+  "and the slope of predicted against measured sensitivity.",
+  "linear rescaling that matches the predictions' mean and standard deviation to those",
+  "its",
+  "Correlation",
+  "them",
+  "holding Park et al.'s",
+  "fixed.",
+  "PyVisualFields and correlated it",
+  "The 30-2 pattern includes all",
+  "but",
+  "location",
+  "primary measure. The",
+  "fine-tuned on PAPILA.",
+  "report the MAE between predicted",
+  "against predicting GRAPE's mean for every eye, and the area under the receiver operating characteristic curve (AUC) for identifying eyes with measured mean deviation at or below -6 and -12 dB and for separating glaucoma from suspect eyes.",
+  "a retested",
+  "For",
+  "computed the mean absolute difference",
+  "across shared locations, then removed progression by regressing it on the inter-test interval and taking its value at zero months. Dividing by √2 gives",
+  "lowest a model scored against one exam can reach. We report this",
+  "was a uniform offset; most",
+  "of",
+  "which measures this compression, was 0.54 before and 0.65 after variance-matched calibration.",
+  "ranged from",
+  "sector to 4.37-4.38 dB in",
+  "inferotemporal sectors.",
+  "dB.",
+  "composition; we compared against their published pooled 3.91 dB, which comes from a smaller image set.\nOf",
+  "368",
+  "Divided by √2, these put the single-exam noise floor",
+  "against 0.80 (95% CI 0.74-0.84) in internal cross-validation,",
+  "interpret (Figure 6). The AUC for identifying eyes whose measured mean deviation was at or below -6 dB (n=37) was 0.89 (95% CI 0.84-0.94), and 0.90 (95% CI 0.82-0.97) at or below -12 dB (n=18). The model separated glaucoma from suspect eyes with an AUC of 0.80 (95% CI 0.71-0.88), close to the 0.82 of",
+  "itself. The MAE between predicted and measured mean deviation was 5.3 dB (95% CI 4.9-5.7), against 6.6 dB for predicting GRAPE's mean of -8.3 dB for every eye. Predictions showed more loss than measured",
+  "by 3.5 dB on average. Excluding the 9 healthy eyes left both results unchanged (r 0.772, MAE 5.3 dB).",
+  "difference between the",
+  "composition;",
+  "at",
+  "mix.",
+  "unreliable",
+  "from another country and perimeter, is to our knowledge the first external test of a fundus-to-24-2 model.",
+  "saw: correlation fell only from 0.80 to 0.77, and moderate or worse loss was flagged with an AUC of 0.89.",
+  "predictions showed more loss than",
+  "almost",
+  "(30",
+  "dB, against 45% of PAPILA eyes). External error is expected to be higher: most imaging algorithms lose accuracy on external data20, and few imaging studies test externally at all21.",
+  "correlation fall from 0.88 to 0.747. A disc-photograph model of mean deviation reached r 0.76 in a screening cohort from its own hospital system22. Ours was similar despite a change of country and perimeter. This external test",
+  "relationship, and because both cohorts are public, anyone can re-run it.",
+  "At deep locations the model is therefore",
+  "years.",
+  "average",
+  "lowers their",
+  "measurement, and 5 receive no G1 point and carry no measurement of their own.",
+  "PAPILA's 4:3 photographs were resized to the square input, distorting their aspect ratio.",
+  "dashed",
+  "zero-shot, with no retraining or adjustment to PAPILA. They show more loss than measured in 142 of 164 eyes, because GRAPE has almost no healthy eyes, but rank eyes by severity",
+  "0.768). No identity line is drawn because the two mean deviations come from different test patterns (24-2 and 30-2)."
+ ],
+ "deletions": [
+  "extend glaucoma assessment beyond specialized clinics and",
+  "Regression approaches predict a value at each test location directly.",
+  "served",
+  "the requirement for",
+  "a",
+  "from predicted or from measured sensitivities,",
+  "equivalent",
+  "perimeter's",
+  "stimulus was dimmed at threshold, and that",
+  "so the disc falls in",
+  "predictable part of the frame and no disc detection was needed. A",
+  "field",
+  "we pointed",
+  "location-by-location",
+  "equally",
+  "close to the average",
+  "using Huber loss,",
+  "of the six sectors",
+  "sectors. We chose the weights from the",
+  "them",
+  "52",
+  "(the concordance correlation), which",
+  "thereby ignoring outliers)",
+  "original",
+  "Dropout was used to limit overfitting.",
+  "eye or",
+  "a fundus-only base model and then the reported disc-crop model initialized from it, both",
+  "held-out",
+  "and moves their center onto the measured mean. We",
+  "it",
+  "alone",
+  "it",
+  "They report a test set of 6,436 fundus photographs, 4,956 normal/mild, 795 moderate and 685 severe.",
+  "location-specific normative database and mean deviation formula in PyVisualFields. We",
+  "30-2 pattern, whereas no Octopus G1 location is, so the summary covers locations the external exam measured. The",
+  "of locations",
+  "we report correlation rather than a decibel difference. This",
+  "a stretch) of predicted onto",
+  "–",
+  "any model is actually up against. The floor is reported as the range",
+  "The external PAPILA cohort comprised 87 eyes with glaucoma, 68 glaucoma suspects, and 9 healthy eyes.",
+  "against the 4.06 dB total,",
+  "instead a",
+  "and 3.81",
+  "composition. We re-weighted both models' stage errors to a common",
+  "published pooled figure comes from a smaller image set than their",
+  "which",
+  "Fundus photographs therefore carry enough information to approximate functional loss.",
+  "It also predicts the Octopus 59-point pattern, a different device and grid, although our own targets originate from that device before remapping and conversion.",
+  "The model was tested on",
+  "value in most eyes,",
+  "against these same imperfect measurements, so at deep locations it is judged",
+  "Our pooled error sits about 2 dB above the noise floor measured in GRAPE; at normal/mild and moderate locations it is of the same order as the test's own variability, and only at the deepest locations does it clearly exceed it.",
+  "at those locations",
+  "identity and the dashed line",
+  "each patient's eyes are rescaled by a map fitted on"
+ ]
+}
