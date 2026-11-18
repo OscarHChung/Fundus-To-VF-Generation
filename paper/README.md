@@ -14,7 +14,7 @@ slope **0.65**, over leak-free per-patient 5-fold CV (631 records / 263 eyes / 1
 2. **Raw slope (0.55) does not clear 0.60.** Only the calibrated (0.65) and disattenuated (0.65)
    slopes do. Do not imply the raw slope clears 0.60.
 3. **PAPILA dB MAE (~26 dB) is not meaningful** and must not be reported — 24-2 vs 30-2 scale
-   mismatch. Report correlation only (overall r 0.75; glaucoma subgroup r 0.76).
+   mismatch. Report correlation only (overall r 0.765; glaucoma subgroup r 0.766).
 4. **Composition-adjusted superiority (3.27–3.65 vs 3.91)** is the reliable head-to-head claim, not
    a native pooled-MAE win (native 4.10 vs 3.91 is a case-mix inversion).
 
@@ -22,21 +22,23 @@ slope **0.65**, over leak-free per-patient 5-fold CV (631 records / 263 eyes / 1
 
 ## Figures
 
-| # | File | Legend (short) | Source of truth / how to regenerate |
-|---|---|---|---|
-| **1** | `figures/Figure1_g1_to_242_mapping__NOT_IN_REPO.txt` | G1→24-2 spatial mapping schematic. **KEEP — unchanged.** | ⚠️ Not a repo asset — reuse from `../Fundus2VF Paper Draft.pdf` or export from original drawing. See the .txt. |
-| **2** | `figures/Figure2_architecture.png` | Model pipeline: fundus → disc crop → frozen RETFound (+LoRA) → per-point attention (retinotopic prior + global/severity heads) → 24-2 VF. A dashed "training only" box shows the fundus-only supervision: predicted VF compared to GRAPE ground-truth VF via a canonical 6-sector Garway-Heath sector-weighted loss (GH sectors and measured VF are training-only, never runtime inputs). Blue = frozen, green = trained. | `python decoder/make_architecture_figure.py` → `decoder/results/auto/fig2_architecture.png` |
-| **3** | `figures/Figure3_mae_heatmap.png` | Per-location MAE (top) and mean ground-truth sensitivity (bottom), OD/OS, pooled over 5-fold OOF, Garway-Heath boundaries overlaid. | `python decoder/make_paper_figures.py` → `decoder/results/auto/p1disc_denoise_mae_heatmap.png` |
-| **4** | `figures/Figure4_scatter_pred_vs_true.png` | Predicted vs true pointwise sensitivity (32,812 locations, OOF); identity line, raw fit (slope 0.55), calibrated fit (slope 0.65). | `python decoder/scatter_from_oof.py --tag p1disc_denoise` (clean rebuild) → `decoder/results/auto/p1disc_denoise_scatter_clean.png` |
-| **5** | `figures/Figure5_examples_by_severity.png` | Representative fundus→VF predictions, best case per band: mild / moderate / severe. Columns: fundus, measured VF, predicted VF. | `python decoder/make_paper_figures.py` → `decoder/results/auto/p1disc_denoise_examples.png` |
-| **6** | `figures/Figure6_papila_external_validation.png` | External validation on PAPILA (164 eyes / 82 patients): predicted severity vs measured 30-2 MD; overall r 0.75, glaucoma r 0.76. | `decoder/results/auto/papila_external_scatter.png` |
-| **S1** | `figures/SuppFigure_composition_adjusted_scatter.png` | (Optional supplement) Composition-adjusted scatter at matched case-mix. | `decoder/results/auto/p1disc_denoise_scatter_matchedcomp.png` |
+**All final figures live in `submission/1_upload/` (`fig1.tif`–`fig6.tif`, numbered as in the
+Google Doc, with 1600-px copies in `submission/1_upload/preview_png/`).** They are built from the
+Humphrey-unit model (`p1disc_denoise_hfa`). The old `paper/figures/` folder (Octopus-unit, with
+Figures 3 and 4 swapped) was removed on 2026-11-18.
 
-**Regenerate the three torch-free figures in seconds (no inference):**
+| # | File | Shows |
+|---|---|---|
+| **1** | `submission/1_upload/fig1.tif` | G1→24-2 mapping, GRAPE patient 110 OD |
+| **2** | `submission/1_upload/fig2.tif` | Model pipeline |
+| **3** | `submission/1_upload/fig3.tif` | Predicted vs measured pointwise sensitivity (32,812 points), y = x only |
+| **4** | `submission/1_upload/fig4.tif` | Per-location MAE, OS/OD, 6 Garway-Heath sectors |
+| **5** | `submission/1_upload/fig5.tif` | Example predicted fields by severity |
+| **6** | `submission/1_upload/fig6.tif` | PAPILA external validation, zero-shot predicted MD vs measured 30-2 MD, y = x only (r 0.766) |
+
+**Regenerate all six (torch-free, from the frozen OOF caches):**
 ```bash
-python decoder/make_paper_figures.py        # Figure 3 (heatmap) + Figure 5 (examples)
-python decoder/make_architecture_figure.py  # Figure 2 (pipeline schematic)
-python decoder/scatter_from_oof.py --tag p1disc_denoise   # Figure 4 (scatter)
+python paper/submission/3_build/make_submission_figures.py   # defaults rebuild exactly this set
 ```
 
 ### Full figure legends (paste-ready)
@@ -58,10 +60,12 @@ python decoder/scatter_from_oof.py --tag p1disc_denoise   # Figure 4 (scatter)
 - **Figure 5:** "Representative fundus-to-VF predictions at three severity levels (best case per
   band). Columns: fundus photograph, measured 24-2 VF, predicted VF (shared dB scale). Predictions
   track the measured field, including deep loss in the severe example."
-- **Figure 6:** "External validation on PAPILA (164 eyes / 82 patients). Predicted VF severity
-  versus measured 30-2 mean deviation; overall Pearson r 0.75, glaucoma subgroup r 0.76. Absolute
-  dB error is not comparable across the 24-2 and 30-2 patterns; correlation is the valid
-  cross-cohort metric."
+- **Figure 6:** "External validation on PAPILA (164 eyes / 82 patients). Predicted 24-2 mean
+  deviation versus measured 30-2 mean deviation; overall Pearson r 0.765 (95% CI 0.625–0.855),
+  glaucoma subgroup r 0.766. Absolute dB is not comparable across the two axes — GRAPE's fields
+  are recorded on the Octopus G1 decibel reference, which sits ≈4 dB below the Humphrey reference
+  PAPILA's mean deviation is expressed on, and the 24-2 and 30-2 patterns use different normative
+  databases. Correlation is the valid cross-cohort metric; no identity line is drawn."
 
 ---
 
@@ -77,8 +81,27 @@ python decoder/scatter_from_oof.py --tag p1disc_denoise   # Figure 4 (scatter)
 
 ## Provenance / notes
 - All figures reflect the **frozen leak-free per-patient 5-fold OOF** (`decoder/results/cv_long`)
-  for the `p1disc_denoise` reported model. PAPILA external validation (Figure 6) was measured on
-  the `p1disc` champion, not re-run for the denoised variant — see `paper/headline_results.md` §4.
+  for the `p1disc_denoise` reported model — PAPILA external validation (Figure 6) now included.
+- **Figure 6 was re-run on `p1disc_denoise` on 2026-08-02** (overall r 0.753 → **0.765**, glaucoma
+  0.755 → **0.766**, Spearman 0.616 → **0.643**). It had been measured on the older `p1disc`
+  champion, whose checkpoints were deleted in the 2026-07-27 cleanup (commit `1cf1960`) — so that
+  number was no longer reproducible, and it validated a variant the paper does not report. Both
+  caveats are now gone. `headline_results.md`, `Fundus2VF_paper_revision.md`, Table 2 and the repo
+  READMEs were all updated to match; **the Google Doc draft still cites the old 0.75 / 0.76.**
+- **Figure 6 now uses the mean-deviation x-axis** (`papila_md_scatter.py --mode grape-md`),
+  replacing the retired mean-sensitivity version (`Figure6_papila_external_validation.png`,
+  deleted 2026-08-30). The swap is a pure affine re-expression of the same 164 predictions, so
+  Pearson r (0.765) and Spearman rho (0.643) are bit-identical; it exists because the manuscript
+  prose says "predicted mean deviation", which the old axis did not carry. `--mode field` (no
+  GRAPE calibration) costs r 0.746 and `--mode sens-cal` 0.740, so `grape-md` is the best of the
+  three. Note the predicted-MD axis spans only −8.6 to −23.3 dB while measured MD spans +1.6 to
+  −30.5: the model cannot predict a healthy field because GRAPE contains none (its healthiest eye
+  is −3.1 dB on the raw scale) and because of the ≈4 dB Octopus-vs-Humphrey reference offset. The
+  correlation is unaffected by either.
+- Figure 6 was also **restyled** in an earlier pass: the axes previously auto-scaled to a single
+  combined range across both variables, which left the whole cloud in one corner, and the
+  green/orange/red label palette failed colourblind separation (green↔orange ΔE 5.7 under
+  protanopia). Now per-axis limits and a CVD-safe blue→amber→red ramp.
 - Figures were copied here (not moved); originals remain under `decoder/results/auto/`.
 - Figure 4 uses the **de-cluttered** rebuild (`..._scatter_clean.png`). The busier version
   (`..._scatter.png`) and a 13%-severe variant (`..._scatter_sev13.png`) also exist under

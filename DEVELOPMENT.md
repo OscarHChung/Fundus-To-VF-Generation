@@ -22,7 +22,7 @@ There are **two tracks**:
 1. **Do not claim native sub-4.0 dB** — the 95% CI upper bound is 4.455.
 2. **Raw slope (0.549) does not clear 0.60.** Only calibrated (0.645) and disattenuated (0.650) do.
 3. **PAPILA dB MAE (~26 dB) is meaningless** (24-2 vs 30-2 scale mismatch) — report correlation
-   only (overall r 0.753, glaucoma subgroup r 0.755).
+   only (overall r 0.765, glaucoma subgroup r 0.766).
 4. **The reliable head-to-head claim is composition-adjusted** (ours 3.27–3.65 vs TDV-Net's 3.91),
    not a native pooled-MAE win — native 4.10 vs 3.91 is a case-mix inversion.
 
@@ -37,7 +37,7 @@ decoder/       all model / training / eval / figure code  (paths resolve relativ
   results/     cv_long/ (frozen folds), auto/ (per-tag results + OOF caches), auto/logs/
   tests/       pytest suite — bare `pytest` from the repo root runs it
 scripts/       data-prep entry points + train_folds.sh
-paper/         manuscript, headline results, figures/, tables/
+paper/         manuscript, headline results, tables/; FINAL figures = paper/submission/1_upload/
 docs/          specs/ (designs), plans/, history/ (iterations + improvement log)
 ```
 
@@ -56,6 +56,8 @@ python decoder/scatter_from_oof.py  --tag p1disc_denoise   # Figure 4 scatter
 python decoder/make_paper_figures.py                        # Figure 3 (heatmap) + Figure 5 (examples)
 python decoder/make_architecture_figure.py                  # Figure 2 (pipeline schematic)
 python decoder/td_report.py && python decoder/td_report_calibrated.py   # total-deviation re-expression
+python decoder/papila_md_scatter.py --mode grape-md         # Figure 6 with the x-axis in MD
+python decoder/make_papila_examples.py                      # PAPILA example fields, one per severity
 
 # --- Retrain from scratch ---
 python scripts/build_longitudinal_grape.py    # -> data/vf_tests/grape_longitudinal.json (631 records)
