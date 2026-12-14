@@ -25,3 +25,6 @@ __pycache__/
 
 # ── OS cruft ───────────────────────────────────────────────────────────────────
 .DS_Store
+
+# Third-party public datasets (HYGD, RIM-ONE, ...): download locally, never commit
+data/external/public_glaucoma/
